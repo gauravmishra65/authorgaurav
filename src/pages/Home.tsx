@@ -7,7 +7,7 @@ import NewsPreview from '../components/NewsPreview';
 import Testimonials from '../components/Testimonials';
 import PressStrip from '../components/PressStrip';
 import BookLaunchHero from '../components/BookLaunchHero';
-import BookCard from '../components/BookCard';
+import BookCarousel from '../components/BookCarousel';
 import SectionHeading from '../components/SectionHeading';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
@@ -31,10 +31,6 @@ function buildJsonLd() {
   };
 }
 
-// The curated books shown in "Explore the Books". /about keeps its own
-// "Selected Books" list; the two are no longer identical.
-const selectedSlugs = ['the-shadow-code', 'offbeat-love', 'the-friend-you-keep', 'interview-guide'];
-
 const readingMoods = ['Suspense & Mystery', 'Love & Relationships', 'Faith & Reflection', 'Life & Personal Growth'];
 
 export default function Home() {
@@ -46,7 +42,6 @@ export default function Home() {
 
   const featuredBook = books ? getFeaturedBook(books) : undefined;
   const featuredTranslationEdition = featuredBook && books ? getTranslationEdition(featuredBook, books) : undefined;
-  const selectedBooks = books?.filter((b) => selectedSlugs.includes(b.slug)) ?? [];
 
   return (
     <>
@@ -81,6 +76,9 @@ export default function Home() {
           contradict the header CTA or Media's "Current Release" block. */}
       {featuredBook && <BookLaunchHero book={featuredBook} translationEdition={featuredTranslationEdition} />}
 
+      {/* Include every catalogue entry, including Hindi and upcoming editions. */}
+      {books && <BookCarousel books={books} />}
+
       <PressStrip />
 
       {/* START HERE teaser — a lighter pointer to the full /start-here
@@ -101,26 +99,6 @@ export default function Home() {
           </Link>
         </div>
       </section>
-
-      {/* SELECTED BOOKS — a curated spread, not the full catalog (that's
-          what /books is for). Same four titles as About's "One World Per
-          Book" section. */}
-      {selectedBooks.length > 0 && (
-        <section className="py-20">
-          <div className="mx-auto max-w-6xl px-6">
-            <SectionHeading eyebrow="The Library" title="Explore the Books" />
-            <p className="text-text/70 leading-relaxed text-center max-w-xl mx-auto mb-12">
-              Fiction, thrillers, spiritual reading and stories drawn from different corners of life.
-            </p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {selectedBooks.map((b) => <BookCard key={b.id} book={b} source="home-selected-books" showRetailerButtons={false} showSalesBadge />)}
-            </div>
-            <p className="text-center mt-10">
-              <Link to="/books/" className="btn-caps btn-gold-outline inline-block rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'View All Books' })}>View All Books</Link>
-            </p>
-          </div>
-        </section>
-      )}
 
       <Testimonials />
 
