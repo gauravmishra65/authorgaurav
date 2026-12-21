@@ -6,8 +6,6 @@
 // null, the Play buttons read "Coming soon" and are not links.
 // PLANS holds the Google Play prices in US dollars; Play itself shows each
 // buyer their local price.
-// Screenshots: put the 9:16 PNG/WebP files in public/images/apps/gaurav-jyotish/
-// and set each entry's `src` below. Entries without a `src` render a placeholder.
 
 export type Lang = 'en' | 'hi';
 
@@ -88,7 +86,7 @@ export const copy: Record<Lang, JyotishCopy> = {
       play: 'Get it on Google Play',
       playSoon: 'Coming soon',
       trialNote: 'Free for 30 days with one Kundli. No card needed.',
-      iconAlt: 'Gaurav Jyotish app icon: a gold North Indian kundali grid with a sun at the centre, ringed by nine gold dots on a deep indigo background',
+      iconAlt: 'Gaurav Jyotish app icon: a black cat in round gold glasses and a pink scarf on a cream background',
     },
     features: {
       eyebrow: 'What is inside',
@@ -178,7 +176,7 @@ export const copy: Record<Lang, JyotishCopy> = {
       play: 'Google Play पर पाएँ',
       playSoon: 'जल्द आ रहा है',
       trialNote: '30 दिन मुफ़्त, एक कुंडली के लिए। कार्ड की ज़रूरत नहीं।',
-      iconAlt: 'गौरव ज्योतिष ऐप का आइकन: गहरे नीले रंग की पृष्ठभूमि पर सुनहरी उत्तर भारतीय कुंडली, बीच में सूर्य और चारों ओर नौ सुनहरे बिंदु',
+      iconAlt: 'गौरव ज्योतिष ऐप का आइकन: क्रीम रंग की पृष्ठभूमि पर गोल सुनहरे चश्मे और गुलाबी स्कार्फ़ वाली काली बिल्ली',
     },
     features: {
       eyebrow: 'ऐप में क्या है',
@@ -257,22 +255,33 @@ export const copy: Record<Lang, JyotishCopy> = {
   },
 };
 
-/** The five gallery screens, in order. Set `src` (a root-relative path under /images/apps/gaurav-jyotish/) once the real screenshot is uploaded. */
+/** The gallery screens, in order: the same eight screens as the Google Play
+ * listing, with an English and a Hindi version of each (720x1280 WebP under
+ * public/images/apps/gaurav-jyotish/screens/). An entry without `src` renders
+ * a placeholder. */
 export interface JyotishScreenshot {
   key: string;
-  src?: string;
+  src?: Record<Lang, string>;
   width?: number;
   height?: number;
   label: Record<Lang, string>;
   alt: Record<Lang, string>;
 }
 
+const shot = (n: number, name: string): Record<Lang, string> => ({
+  en: `/images/apps/gaurav-jyotish/screens/en-${n}-${name}.webp`,
+  hi: `/images/apps/gaurav-jyotish/screens/hi-${n}-${name}.webp`,
+});
+
 export const screenshots: JyotishScreenshot[] = [
-  { key: 'home', label: { en: 'Home', hi: 'होम' }, alt: { en: 'Gaurav Jyotish home screen', hi: 'गौरव ज्योतिष का होम स्क्रीन' } },
-  { key: 'kundali', label: { en: 'Kundali chart', hi: 'कुंडली चार्ट' }, alt: { en: 'A kundali chart with planets, nakshatra and dasha', hi: 'ग्रहों, नक्षत्र और दशा के साथ कुंडली चार्ट' } },
-  { key: 'milan', label: { en: 'Kundli Milan score', hi: 'कुंडली मिलान स्कोर' }, alt: { en: 'Kundli Milan score out of 36', hi: '36 में से कुंडली मिलान का स्कोर' } },
-  { key: 'forecast', label: { en: 'Three-year forecast', hi: 'तीन साल का फल' }, alt: { en: 'Three-year forecast, year by year', hi: 'साल दर साल तीन साल का फल' } },
-  { key: 'reading', label: { en: 'Full reading', hi: 'पूरा विश्लेषण' }, alt: { en: 'A full reading report', hi: 'पूरे विश्लेषण की रिपोर्ट' } },
+  { key: 'kundali', src: shot(1, 'kundali'), width: 720, height: 1280, label: { en: 'Kundali chart', hi: 'कुंडली और योग' }, alt: { en: 'One chart, four traditions: a North Indian kundali chart in the app', hi: 'एक कुंडली, चार परंपराएँ: ऐप में कुंडली के योग' } },
+  { key: 'accuracy', src: shot(2, 'accuracy'), width: 720, height: 1280, label: { en: 'Birth-time checks', hi: 'जन्म समय की जाँच' }, alt: { en: 'It tells you how sure it is: notes on how the birth time affects the chart', hi: 'यह बताता है कि कितना पक्का है: जन्म समय का कुंडली पर असर बताने वाली टिप्पणियाँ' } },
+  { key: 'reports', src: shot(3, 'reports'), width: 720, height: 1280, label: { en: 'Full reports', hi: 'पूरी रिपोर्ट' }, alt: { en: 'Full reports in English and Hindi, with Save as PDF and Share', hi: 'पूरी रिपोर्ट, हिंदी और अंग्रेज़ी में, PDF में सहेजने और साझा करने के विकल्प के साथ' } },
+  { key: 'today', src: shot(4, 'today'), width: 720, height: 1280, label: { en: 'Today and Panchang', hi: 'आज का पंचांग' }, alt: { en: 'Works with no internet: the Today screen with Tarabala, Chandrabala and Panchang', hi: 'इंटरनेट के बिना भी चलता है: ताराबल, चंद्रबल और पंचांग के साथ आज का स्क्रीन' } },
+  { key: 'milan', src: shot(5, 'milan'), width: 720, height: 1280, label: { en: 'Kundli Milan', hi: 'कुंडली मिलान' }, alt: { en: 'Kundli Milan with cancellations shown: a score of 28 out of 36 and the eight kootas', hi: 'कुंडली मिलान, परिहार के साथ: 36 में से 28 का स्कोर और आठ कूट' } },
+  { key: 'muhurta', src: shot(6, 'muhurta'), width: 720, height: 1280, label: { en: 'Muhurta', hi: 'मुहूर्त' }, alt: { en: 'Muhurat for weddings and new starts: a list of dates that pass every rule', hi: 'विवाह और नई शुरुआत के मुहूर्त: हर नियम पर खरी उतरने वाली तिथियों की सूची' } },
+  { key: 'chinese', src: shot(7, 'chinese'), width: 720, height: 1280, label: { en: 'Chinese astrology', hi: 'चीनी ज्योतिष' }, alt: { en: 'Chinese astrology, read by its own rules: the twelve palaces of Zi Wei Dou Shu', hi: 'चीनी ज्योतिष, उसके अपने नियमों से: ज़ी वेई दोउ शू के बारह भाव' } },
+  { key: 'numerology', src: shot(8, 'numerology'), width: 720, height: 1280, label: { en: 'Numerology', hi: 'अंक ज्योतिष' }, alt: { en: 'Numerology for names, phones and homes: Mulank, Bhagyank, name number and the Loshu grid', hi: 'नाम, फ़ोन और मकान का अंकशास्त्र: मूलांक, भाग्यांक, नाम अंक और लोशू ग्रिड' } },
 ];
 
 /** The homepage section that points readers to the app (see JyotishPromo). */

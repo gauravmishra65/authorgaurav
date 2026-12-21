@@ -18,7 +18,7 @@ export default function PhoneFrame({ shot, lang, placeholder, className = '', ea
     <div className={`jy-phone aspect-[9/16] ${className}`}>
       {shot.src ? (
         <img
-          src={shot.src}
+          src={shot.src[lang]}
           alt={shot.alt[lang]}
           width={shot.width ?? 360}
           height={shot.height ?? 640}
