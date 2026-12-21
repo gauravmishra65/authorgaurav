@@ -5,23 +5,19 @@ import { fetchFeaturedTestimonials, type FeaturedTestimonial } from '../lib/quer
 import { useSupabaseData } from '../lib/useSupabaseData';
 import Divider from './Divider';
 import TestimonialMeta from './TestimonialMeta';
+import { excerpt } from '../lib/excerpt';
 
 function TestimonialCard({ t }: { t: FeaturedTestimonial }) {
   return (
-    <figure className="content-card p-7 w-[320px] sm:w-[360px] shrink-0">
+    <figure className="content-card p-7 w-[280px] sm:w-[360px] h-full shrink-0 flex flex-col">
       <Quote className="text-gold-text/50 mb-3" size={22} aria-hidden="true" />
-      <blockquote className="text-text/85 leading-relaxed italic mb-4">"{t.quote}"</blockquote>
+      <blockquote className="text-text/85 leading-relaxed italic mb-4">“{excerpt(t.quote, 240)}”</blockquote>
       <figcaption className="text-2xs label-caps text-muted mb-3">
         <TestimonialMeta t={t} bookLabel={<> · <span className="text-gold-text">{t.book}</span></>} />
       </figcaption>
-      {t.authorReply && (
-        <div className="border-l-2 border-gold/40 pl-4 mt-3">
-          <p className="label-caps text-2xs text-gold-text mb-1.5 inline-flex items-center gap-1.5">
-            Gaurav Replied
-          </p>
-          <p className="text-sm text-text/80 leading-relaxed">{t.authorReply}</p>
-        </div>
-      )}
+      <Link to="/testimonials/" className="label-caps text-2xs text-gold-text hover:text-ink transition-colors mt-auto pt-3 underline underline-offset-4">
+        Read all reader reviews
+      </Link>
     </figure>
   );
 }

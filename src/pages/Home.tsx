@@ -7,7 +7,7 @@ import NewsPreview from '../components/NewsPreview';
 import Testimonials from '../components/Testimonials';
 import PressStrip from '../components/PressStrip';
 import BookLaunchHero from '../components/BookLaunchHero';
-import BookCard from '../components/BookCard';
+import BookCarousel from '../components/BookCarousel';
 import SectionHeading from '../components/SectionHeading';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
@@ -31,11 +31,12 @@ function buildJsonLd() {
   };
 }
 
-// The curated books shown in "Explore the Books". /about keeps its own
-// "Selected Books" list; the two are no longer identical.
-const selectedSlugs = ['the-shadow-code', 'offbeat-love', 'the-friend-you-keep', 'interview-guide'];
-
-const readingMoods = ['Suspense & Mystery', 'Love & Relationships', 'Faith & Reflection', 'Life & Personal Growth'];
+const readingMoods = [
+  { label: 'Suspense & Mystery', category: 'Thriller' },
+  { label: 'Love & Relationships', category: 'Romance' },
+  { label: 'Faith & Reflection', category: 'Spiritual' },
+  { label: 'Life & Personal Growth', category: 'Personal Growth' },
+];
 
 export default function Home() {
   // Deliberately not gating the whole page behind this fetch — the hero,
@@ -46,7 +47,6 @@ export default function Home() {
 
   const featuredBook = books ? getFeaturedBook(books) : undefined;
   const featuredTranslationEdition = featuredBook && books ? getTranslationEdition(featuredBook, books) : undefined;
-  const selectedBooks = books?.filter((b) => selectedSlugs.includes(b.slug)) ?? [];
 
   return (
     <>
@@ -58,13 +58,13 @@ export default function Home() {
 
       {/* HERO — a calm, editorial opening before the specific book promotion
           below, replacing what used to be only a screen-reader-only h1. */}
-      <section className="bg-cream py-20 text-center">
+      <section className="bg-cream py-10 md:py-14 text-center">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="font-display text-4xl md:text-5xl text-ink mb-5 leading-tight">
-            Stories of suspense, love, faith and the choices that shape our lives.
+          <h1 className="font-display text-3xl md:text-5xl text-ink mb-4 leading-tight">
+            Stories of suspense, love and faith.
           </h1>
-          <p className="text-text/70 leading-relaxed text-lg mb-8 max-w-xl mx-auto">
-            Gaurav Mishra writes thrillers, contemporary fiction and spiritual books for readers drawn to suspense, relationships, reflection and meaning.
+          <p className="text-text/70 leading-relaxed text-lg mb-6 max-w-xl mx-auto">
+            Discover Gaurav Mishra's thrillers, contemporary fiction and spiritual books in Hindi and English.
           </p>
           <div className="flex flex-wrap justify-center items-center gap-4 mb-5">
             <Link to="/books/" className="btn-caps btn-gold rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'Explore the Books' })}>Explore the Books</Link>
@@ -81,6 +81,9 @@ export default function Home() {
           contradict the header CTA or Media's "Current Release" block. */}
       {featuredBook && <BookLaunchHero book={featuredBook} translationEdition={featuredTranslationEdition} />}
 
+      {/* The complete catalogue, including Hindi editions and upcoming books. */}
+      {books && <BookCarousel books={books} />}
+
       <PressStrip />
 
       {/* START HERE teaser — a lighter pointer to the full /start-here
@@ -93,7 +96,14 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap justify-center gap-2 mb-8">
             {readingMoods.map((mood) => (
-              <span key={mood} className="label-caps text-2xs text-gold-lt/80 border border-gold/30 rounded-full px-3.5 py-1.5">{mood}</span>
+              <Link
+                key={mood.category}
+                to={`/books/?category=${encodeURIComponent(mood.category)}`}
+                className="label-caps text-2xs text-gold-lt border border-gold/40 rounded-full px-4 py-3 min-h-11 inline-flex items-center hover:bg-gold/15 hover:border-gold transition-colors"
+                onClick={() => trackEvent('homepage_cta_click', { label: mood.label, source: 'reading-mood' })}
+              >
+                {mood.label} <ArrowRight size={13} className="ml-2" aria-hidden="true" />
+              </Link>
             ))}
           </div>
           <Link to="/start-here/" className="btn-caps btn-gold inline-flex items-center gap-2 rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'Find Your Next Read' })}>
@@ -101,26 +111,6 @@ export default function Home() {
           </Link>
         </div>
       </section>
-
-      {/* SELECTED BOOKS — a curated spread, not the full catalog (that's
-          what /books is for). Same four titles as About's "One World Per
-          Book" section. */}
-      {selectedBooks.length > 0 && (
-        <section className="py-20">
-          <div className="mx-auto max-w-6xl px-6">
-            <SectionHeading eyebrow="The Library" title="Explore the Books" />
-            <p className="text-text/70 leading-relaxed text-center max-w-xl mx-auto mb-12">
-              Fiction, thrillers, spiritual reading and stories drawn from different corners of life.
-            </p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {selectedBooks.map((b) => <BookCard key={b.id} book={b} source="home-selected-books" showRetailerButtons={false} showSalesBadge />)}
-            </div>
-            <p className="text-center mt-10">
-              <Link to="/books/" className="btn-caps btn-gold-outline inline-block rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'View All Books' })}>View All Books</Link>
-            </p>
-          </div>
-        </section>
-      )}
 
       <Testimonials />
 
@@ -155,10 +145,14 @@ export default function Home() {
       <div id="reader-circle" className="scroll-mt-20">
         <EmailStrip
           heading="Join Gaurav's Reader Circle"
-          subheading="Receive new-release updates, behind-the-scenes writing notes and occasional subscriber-only resources."
+          subheading="One email a month with new releases and the stories behind the books. Choose your reading interests. Unsubscribe anytime."
           showGenrePreference
+          source="homepage-reader-circle"
         />
-        <p className="text-center pb-10">
+        <p className="text-center text-sm text-muted max-w-xl mx-auto px-6 pt-5 pb-4">
+          Writing a book of your own? Choose “Writing resources” when you join to download the manuscript-formatting checklist after signup.
+        </p>
+        <p className="text-center px-6 pb-10">
           <Link to="/reader-circle/" className="label-caps text-2xs text-gold-text hover:text-ink transition-colors">
             See Everything the Reader Circle Includes
           </Link>

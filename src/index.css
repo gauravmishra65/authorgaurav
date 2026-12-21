@@ -358,6 +358,15 @@ h1, h2, h3, h4 {
 .carousel-track:hover, .carousel-track:focus-within { animation-play-state: paused; }
 @keyframes carousel-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
+/* The book shelf uses native scrolling so pausing or swiping never resets
+   the current position. The second copy allows a seamless right-to-left loop. */
+.book-carousel { overflow-x: auto; padding-inline: 1.5rem; scrollbar-width: none; }
+.book-carousel::-webkit-scrollbar { display: none; }
+.book-carousel-card > div > div { height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .book-carousel-card[aria-hidden='true'] { display: none; }
+}
+
 /* Same seamless-loop technique as .carousel-track, but moving left-to-right
    (rightward) instead — used for the testimonials strip. */
 .carousel-track-ltr { animation-name: carousel-scroll-ltr; animation-timing-function: linear; animation-iteration-count: infinite; }

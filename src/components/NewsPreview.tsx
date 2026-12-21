@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { fetchNewsItems } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import Divider from './Divider';
+import { excerpt } from '../lib/excerpt';
 
 export default function NewsPreview() {
   const { data: news } = useSupabaseData(fetchNewsItems, []);
@@ -16,14 +17,15 @@ export default function NewsPreview() {
       </div>
       <div className="grid gap-8 md:grid-cols-3">
         {latest.map((n) => (
-          <Link key={n.id} to="/news/" className="group flex flex-col rounded-md border border-gold/15 bg-cream overflow-hidden shadow-luxury transition-all hover:-translate-y-1 hover:shadow-book-hover">
+          <Link key={n.id} to={`/news/#news-${n.slug}`} className="group flex flex-col rounded-md border border-gold/15 bg-cream overflow-hidden shadow-luxury transition-all hover:-translate-y-1 hover:shadow-book-hover">
             <div className={`h-40 bg-linear-to-br ${n.gradient} relative`}>
               <span className="absolute bottom-3 left-3 label-caps text-2xs text-ivory/85 bg-ink/70 px-2 py-1 rounded-xs">{n.category}</span>
             </div>
             <div className="p-5 flex flex-col flex-1">
               <p className="text-2xs text-muted mb-2">{n.date}</p>
               <h3 className="font-display text-lg text-ink mb-2 group-hover:text-gold-text transition-colors">{n.title}</h3>
-              <p className="text-sm text-muted leading-relaxed line-clamp-3">{n.excerpt}</p>
+              <p className="text-sm text-muted leading-relaxed line-clamp-3 mb-5">{excerpt(n.excerpt, 180)}</p>
+              <span className="label-caps text-2xs text-gold-text mt-auto inline-flex items-center gap-2">Read more <span aria-hidden="true">→</span><span className="sr-only"> about {n.title}</span></span>
             </div>
           </Link>
         ))}

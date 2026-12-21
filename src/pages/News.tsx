@@ -1,15 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Seo from '../components/Seo';
 import EmailStrip from '../components/EmailStrip';
 import Divider from '../components/Divider';
 import { newsCategories, type NewsCategory } from '../data/news';
 import { fetchNewsItems } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
+import { excerpt } from '../lib/excerpt';
 
 export default function News() {
   const [filter, setFilter] = useState<(typeof newsCategories)[number]>('All');
   const { data: news, loading, error } = useSupabaseData(fetchNewsItems, []);
+  const { hash } = useLocation();
   const filtered = !news ? [] : filter === 'All' ? news : news.filter((n) => n.category === (filter as NewsCategory));
+
+  // Homepage links can arrive before the news has loaded. Scroll once the
+  // requested article exists, and expand it so "Read more" reveals the text.
+  useEffect(() => {
+    if (news && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [news, hash]);
 
   return (
     <>
@@ -42,16 +51,23 @@ export default function News() {
         {loading && <p className="text-center text-muted pb-16">Loading news…</p>}
         {error && <p className="text-center text-rose pb-16">Couldn't load news: {error}</p>}
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 pb-16">
+        <div className="grid items-start gap-8 sm:grid-cols-2 lg:grid-cols-3 pb-16">
           {filtered.map((n) => (
-            <article key={n.id} className="group flex flex-col rounded-md border border-gold/15 bg-cream overflow-hidden shadow-luxury transition-all hover:-translate-y-1 hover:shadow-book-hover">
+            <article id={`news-${n.slug}`} key={n.id} className="group flex flex-col scroll-mt-28 rounded-md border border-gold/15 bg-cream overflow-hidden shadow-luxury transition-all hover:-translate-y-1 hover:shadow-book-hover">
               <div className={`h-44 bg-linear-to-br ${n.gradient} relative`}>
                 <span className="absolute bottom-3 left-3 label-caps text-2xs text-ivory/90 bg-ink/70 px-2.5 py-1 rounded-xs">{n.category}</span>
               </div>
               <div className="p-5 flex flex-col flex-1">
                 <p className="text-2xs text-muted mb-2">{n.date}</p>
                 <h2 className="font-display text-xl text-ink mb-2 group-hover:text-gold-text transition-colors">{n.title}</h2>
-                <p className="text-sm text-muted leading-relaxed line-clamp-3 flex-1">{n.excerpt}</p>
+                <details open={hash === `#news-${n.slug}` || undefined} className="group/update">
+                  <summary className="list-none cursor-pointer rounded-xs">
+                    <span className="block text-sm text-muted leading-relaxed mb-4 group-open/update:hidden">{excerpt(n.excerpt, 180)}</span>
+                    <span className="label-caps text-2xs text-gold-text group-open/update:hidden">Read full update<span className="sr-only">: {n.title}</span></span>
+                    <span className="hidden label-caps text-2xs text-gold-text group-open/update:inline">Show less<span className="sr-only">: {n.title}</span></span>
+                  </summary>
+                  <p className="text-sm text-muted leading-relaxed whitespace-pre-line mt-4">{n.excerpt}</p>
+                </details>
               </div>
             </article>
           ))}
