@@ -144,7 +144,7 @@ test('newsletter form shows a client-side error for an invalid email, without su
 
   await page.getByLabel('Email address').last().fill('not-an-email');
   await page.getByRole('checkbox').last().check();
-  await page.getByRole('button', { name: /subscribe/i }).last().click();
+  await page.getByRole('button', { name: 'Join the Reader Circle', exact: true }).click();
 
   await expect(page.getByText('Please enter a valid email address.')).toBeVisible();
   expect(requests).toEqual([]);

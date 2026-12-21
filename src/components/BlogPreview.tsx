@@ -8,10 +8,11 @@ export default function BlogPreview() {
   const latest = (posts ?? []).slice(0, 3);
   if (latest.length === 0) return null;
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-10 pb-10">
+    <section aria-labelledby="journal-heading" className="mx-auto max-w-6xl px-6 py-12 md:py-16">
       <div className="text-center">
         <p className="eyebrow text-gold-text mb-3">Journal</p>
-        <h2 className="font-display text-3xl md:text-4xl text-ink">From the Blog</h2>
+        <h2 id="journal-heading" className="font-display text-3xl md:text-4xl text-ink">From the Journal</h2>
+        <p className="text-muted mt-4">Notes on books, writing, stories, faith and the ideas behind the work.</p>
         <Divider className="my-8!" />
       </div>
       <div className="grid gap-8 md:grid-cols-3">
@@ -29,7 +30,7 @@ export default function BlogPreview() {
         ))}
       </div>
       <div className="text-center mt-10">
-        <Link to="/blog/" className="btn-caps btn-gold-outline inline-block rounded-xs px-6 py-3">Read the Blog</Link>
+        <Link to="/blog/" className="btn-caps btn-gold-outline inline-block rounded-xs px-6 py-3">Read the Journal</Link>
       </div>
     </section>
   );

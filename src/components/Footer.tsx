@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import NewsletterForm from './NewsletterForm';
 import SocialLinks from './SocialLinks';
 import { trackEvent } from '../lib/analytics';
 
 export default function Footer() {
+  const isHomepage = useLocation().pathname === '/';
   return (
     <footer className="relative bg-ink bg-grain text-ivory">
       <div className="hairline-solid w-full opacity-30" />
@@ -63,7 +64,9 @@ export default function Footer() {
 
           <div className="col-span-2 md:col-span-1">
             <p className="label-caps text-gold-lt mb-4">Newsletter</p>
-            <NewsletterForm id="foot-email" layout="compact" source="footer" />
+            {isHomepage ? (
+              <Link to="/reader-circle/" className="text-sm text-ivory/75 underline underline-offset-4 hover:text-ivory">Join the Reader Circle</Link>
+            ) : <NewsletterForm id="foot-email" layout="compact" source="footer" />}
           </div>
         </div>
 

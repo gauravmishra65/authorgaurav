@@ -1,5 +1,7 @@
 # Phase 2: Homepage Simplification
 
+> Historical report from an earlier implementation. The current Phase 02 scope, measured baseline, changes and validation are recorded in [Phase 02 homepage report](phase-02-homepage-report.md). Statements below describe the older version.
+
 A restructure, not a redesign — every removed section's content still exists in full at its own real page; nothing here is deleted from the site, only de-duplicated off the homepage. No visual system changes (same colors, type, buttons, spacing scale throughout).
 
 ## What changed, section by section
