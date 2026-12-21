@@ -8,6 +8,7 @@ import Testimonials from '../components/Testimonials';
 import PressStrip from '../components/PressStrip';
 import BookLaunchHero from '../components/BookLaunchHero';
 import BookCarousel from '../components/BookCarousel';
+import JyotishPromo from '../components/jyotish/JyotishPromo';
 import SectionHeading from '../components/SectionHeading';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
@@ -81,7 +82,10 @@ export default function Home() {
           contradict the header CTA or Media's "Current Release" block. */}
       {featuredBook && <BookLaunchHero book={featuredBook} translationEdition={featuredTranslationEdition} />}
 
-      {/* The complete catalogue, including Hindi editions and upcoming books. */}
+      {/* The Gaurav Jyotish Android app, with its Google Play link. */}
+      <JyotishPromo />
+
+      {/* Include every catalogue entry, including Hindi and upcoming editions. */}
       {books && <BookCarousel books={books} />}
 
       <PressStrip />

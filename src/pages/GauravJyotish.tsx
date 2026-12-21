@@ -1,11 +1,10 @@
 import Seo from '../components/Seo';
 import JyotishSection from '../components/jyotish/JyotishSection';
-import { APP, copy } from '../data/gauravJyotish';
+import { APP, PLANS, copy } from '../data/gauravJyotish';
 import { SITE_URL, canonicalUrl } from '../lib/url';
 
-// SoftwareApplication schema. `offers` is deliberately absent until the full
-// version has a real published price; `installUrl` appears once there is a
-// Google Play link.
+// SoftwareApplication schema, with the Google Play link and the price range
+// of the three plans.
 function buildJsonLd() {
   return {
     '@context': 'https://schema.org',
@@ -21,6 +20,13 @@ function buildJsonLd() {
     author: { '@type': 'Person', name: 'Gaurav Mishra', url: canonicalUrl('/about') },
     featureList: copy.en.features.items.map((f) => f.title),
     ...(APP.playStoreUrl ? { installUrl: APP.playStoreUrl } : {}),
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'USD',
+      lowPrice: Math.min(...PLANS.map((plan) => plan.usd)),
+      highPrice: Math.max(...PLANS.map((plan) => plan.usd)),
+      offerCount: PLANS.length,
+    },
   };
 }
 

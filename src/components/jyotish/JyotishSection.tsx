@@ -12,7 +12,6 @@ import {
   Heart,
   HeartHandshake,
   Languages,
-  Mail,
   ShieldCheck,
   Users,
   Wallet,
@@ -25,7 +24,7 @@ import ScreenshotGallery from './ScreenshotGallery';
 import { trackEvent } from '../../lib/analytics';
 import {
   APP,
-  demoMailto,
+  PLANS,
   screenshots,
   type BenefitIcon,
   type FeatureIcon,
@@ -64,7 +63,6 @@ interface JyotishSectionProps {
 export default function JyotishSection({ copy, headingLevel }: JyotishSectionProps) {
   const { lang, hero, features, benefits, editions, faq, maker, contact } = copy;
   const Headline = headingLevel;
-  const price = APP.fullVersionPrice ? editions.fullPriceWrap(APP.fullVersionPrice) : '';
   const privacyHref = lang === 'hi' ? `${APP.privacyPath}/#hindi` : `${APP.privacyPath}/`;
   const heroShot = screenshots[0];
 
@@ -92,7 +90,13 @@ export default function JyotishSection({ copy, headingLevel }: JyotishSectionPro
 
               <div className="mt-8 flex flex-wrap gap-4">
                 {APP.playStoreUrl ? (
-                  <a href={APP.playStoreUrl} target="_blank" rel="noopener noreferrer" className="btn-caps jy-btn jy-btn-gold">
+                  <a
+                    href={APP.playStoreUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('jyotish_play_click', { lang, source: 'hero' })}
+                    className="btn-caps jy-btn jy-btn-gold"
+                  >
                     {hero.play}
                   </a>
                 ) : (
@@ -100,14 +104,8 @@ export default function JyotishSection({ copy, headingLevel }: JyotishSectionPro
                     {hero.play} <span className="jy-soon-tag normal-case">{hero.playSoon}</span>
                   </span>
                 )}
-                <a
-                  href={demoMailto}
-                  onClick={() => trackEvent('jyotish_demo_click', { lang })}
-                  className={`btn-caps jy-btn ${APP.playStoreUrl ? 'jy-btn-ghost' : 'jy-btn-gold'}`}
-                >
-                  <Mail size={18} aria-hidden="true" /> {hero.demo}
-                </a>
               </div>
+              <p className="mt-4 text-sm text-[#f7f3ec]/80">{hero.trialNote}</p>
             </div>
 
             <div className="flex justify-center md:justify-end">
@@ -179,28 +177,40 @@ export default function JyotishSection({ copy, headingLevel }: JyotishSectionPro
               <span className="jy-icon-chip mb-4">
                 <BadgeCheck size={22} aria-hidden="true" />
               </span>
-              <h3 className="mb-2 font-display text-2xl text-[#0e0a2e]">{editions.demoTitle}</h3>
-              <p className="mb-6 leading-relaxed text-text/80">{editions.demoBody}</p>
-              <a
-                href={demoMailto}
-                onClick={() => trackEvent('jyotish_demo_click', { lang, source: 'editions' })}
-                className="btn-caps jy-btn jy-btn-gold"
-              >
-                <Mail size={18} aria-hidden="true" /> {hero.demo}
-              </a>
+              <h3 className="mb-2 font-display text-2xl text-[#0e0a2e]">{editions.trialTitle}</h3>
+              <p className="mb-6 leading-relaxed text-text/80">{editions.trialBody}</p>
+              {APP.playStoreUrl && (
+                <a
+                  href={APP.playStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('jyotish_play_click', { lang, source: 'editions' })}
+                  className="btn-caps jy-btn jy-btn-gold"
+                >
+                  {hero.play}
+                </a>
+              )}
             </div>
             <div className="jy-card border-[#e07b1f]/50! p-7">
               <span className="jy-icon-chip mb-4">
                 <Wallet size={22} aria-hidden="true" />
               </span>
-              <h3 className="mb-2 font-display text-2xl text-[#0e0a2e]">{editions.fullTitle}</h3>
-              <p className="leading-relaxed text-text/80">
-                {editions.fullBeforePrice}
-                {price}
-                {editions.fullAfterPrice}
-              </p>
+              <h3 className="mb-2 font-display text-2xl text-[#0e0a2e]">{editions.plansTitle}</h3>
+              <p className="mb-5 leading-relaxed text-text/80">{editions.plansBody}</p>
+              <ul className="divide-y divide-[#36207a]/12 border-y border-[#36207a]/12">
+                {PLANS.map((plan) => (
+                  <li key={plan.key} className="flex items-baseline justify-between gap-4 py-3">
+                    <span>
+                      <span className="font-semibold text-[#0e0a2e]">{editions.plans[plan.key].name}</span>
+                      <span className="ml-2 text-sm text-text/70">{editions.plans[plan.key].note}</span>
+                    </span>
+                    <span className="font-display text-xl text-[#0e0a2e]">US${plan.usd}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+          <p className="mx-auto mt-6 max-w-3xl text-center text-sm leading-relaxed text-text/70">{editions.smallPrint}</p>
         </div>
       </div>
 
