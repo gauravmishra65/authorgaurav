@@ -6,7 +6,7 @@ import EmailStrip from '../components/EmailStrip';
 import EmptyState from '../components/EmptyState';
 import { fetchBooks, fetchReaderPhotos } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
-import { getBuyOptions } from '../data/books';
+import { getPurchaseOptions } from '../data/books';
 import { groupBookstorePhotosByCity } from '../lib/bookstoreAvailability';
 import { buildPersonStructuredData } from '../components/PersonStructuredData';
 import { canonicalUrl } from '../lib/url';
@@ -43,7 +43,7 @@ export default function WhereToBuy() {
   const { data: books, loading, error } = useSupabaseData(fetchBooks, []);
   const { data: allPhotos } = useSupabaseData(fetchReaderPhotos, []);
 
-  const buyableBooks = (books ?? []).filter((b) => getBuyOptions(b).length > 0 || b.goodreadsUrl);
+  const buyableBooks = (books ?? []).filter((b) => getPurchaseOptions(b).length > 0 || b.goodreadsUrl);
   const bookstorePhotos = (allPhotos ?? []).filter((p) => p.kind === 'bookstore');
   const cityGroups = groupBookstorePhotosByCity(bookstorePhotos);
 

@@ -21,7 +21,8 @@
     "validate:links": "node scripts/validate-links.mjs",
     "validate:content": "node scripts/validate-content.mjs",
     "validate:build-seo": "node scripts/validate-build-seo.mjs",
-    "validate:production-seo": "node scripts/validate-production-seo.mjs"
+    "validate:production-seo": "node scripts/validate-production-seo.mjs",
+    "validate:release-status": "node scripts/validate-release-status.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.6",

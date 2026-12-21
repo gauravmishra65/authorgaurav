@@ -1,0 +1,75 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Immutable database snapshot makes date/marketing regressions reproducible.
+const rows = JSON.parse(readFileSync(resolve('backups/phase-01-books-before.json'), 'utf8')) as {
+  id: string; slug: string; title: string; release_date: string | null; status: string;
+  featured: boolean; tagline: string; seo_title: string | null; buy_links: { label: string; href: string; kind?: string; verifiedAt?: string }[];
+}[];
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+  await page.route('**/rest/v1/authorgaurav_books?*', route => route.fulfill({ json: rows }));
+});
+for (const width of [390, 1440]) {
+  test.describe(`release consistency at ${width}px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+    for (const row of rows) {
+      test(`${row.slug}: status, metadata, structured data, and links`, async ({ page }) => {
+        await page.goto(`/books/${row.slug}/`);
+        await expect(page.locator('h1')).toHaveText(row.title);
+        await expect(page.locator('h1')).toHaveCount(1);
+        const main = page.locator('main');
+        if (row.release_date && row.release_date <= '2026-12-21') {
+          await expect(main.getByText('Coming Soon', { exact: true })).toHaveCount(0);
+          await expect(main.getByText('Published', { exact: true })).toBeVisible();
+        } else if (!row.release_date) {
+          await expect(main.getByText('Publication date to be confirmed', { exact: true }).first()).toBeVisible();
+          await expect(main.locator('a').filter({ hasText: /Buy Now|Pre-order/i })).toHaveCount(0);
+        }
+        const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
+        const book = schema.flatMap(text => JSON.parse(text)['@graph'] ?? []).find(item => item['@type'] === 'Book');
+        expect(book.name).toBe(row.title);
+        expect(book.datePublished).toBe(row.release_date ?? undefined);
+        expect(JSON.stringify(book)).not.toContain('InStock');
+        await expect(page).toHaveTitle(row.seo_title || `${row.title} by ${book.author.name}`);
+        await expect(main.locator('a[href="#"],a[href=""]')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        if (row.slug === 'zero-account-hindi') {
+          await expect(main.getByText('“सच धीमी घड़ी पर चलता है। झूठ तेज़ रफ़्तार पर।”', { exact: true })).toBeVisible();
+        }
+      });
+    }
+    test('home and media agree on latest while the campaign stays separate', async ({ page }) => {
+      await page.goto('/');
+      const latest = page.getByRole('region', { name: 'Latest Release', exact: true });
+      await expect(latest.getByRole('heading')).toHaveText('Bhagavad Gita and Me');
+      await expect(page.getByText('Featured Book · Fiction', { exact: true })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Shadow Code is available in English and Hindi.');
+      await page.goto('/media/');
+      await expect(page.getByText('Latest Release', { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Bhagavad Gita and Me', exact: true })).toBeVisible();
+      await expect(page.getByText('Current Release', { exact: true })).toHaveCount(0);
+    });
+    for (const path of ['/books/', '/start-here/', '/news/', '/where-to-buy/']) {
+      test(`${path} loads with an evergreen header and no placeholder links`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.locator('h1')).toHaveCount(1);
+        if (width === 1440) await expect(page.locator('header').getByRole('link', { name: 'Explore the Books', exact: true }).first()).toHaveAttribute('href', '/books/');
+        else {
+          await page.getByRole('button', { name: /open menu/i }).click();
+          await expect(page.getByRole('dialog').getByRole('link', { name: 'Explore the Books', exact: true })).toHaveAttribute('href', '/books/');
+        }
+        await expect(page.locator('a[href="#"],a[href=""]')).toHaveCount(0);
+      });
+    }
+  });
+}
+test('an injected future release ignores published status and unverified retailer links', async ({ page }) => {
+  const future = rows.map(row => row.slug === 'the-shadow-code' ? { ...row, release_date: '2027-01-15', status: 'published' } : row);
+  await page.route('**/rest/v1/authorgaurav_books?*', route => route.fulfill({ json: future }));
+  await page.goto('/books/the-shadow-code/');
+  await expect(page.locator('main').getByText('Coming Soon', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('main a').filter({ hasText: /Buy Now|Buy on|Pre-order on|Amazon-IN|Amazon-US|Kindle|Paperback/ })).toHaveCount(0);
+  await expect(page).toHaveTitle(/Coming Soon/);
+});

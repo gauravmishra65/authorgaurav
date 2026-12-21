@@ -14,7 +14,7 @@ import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { buildPersonStructuredData } from '../components/PersonStructuredData';
 import { SITE_URL } from '../lib/url';
-import { getFeaturedBook } from '../lib/releaseStatus';
+import { getFeaturedBook, getLatestPublishedBook, formatReleaseDate } from '../lib/releaseStatus';
 import { getTranslationEdition } from '../data/books';
 import { trackEvent } from '../lib/analytics';
 
@@ -47,6 +47,7 @@ export default function Home() {
   const { data: books } = useSupabaseData(fetchBooks, []);
 
   const featuredBook = books ? getFeaturedBook(books) : undefined;
+  const latestBook = books ? getLatestPublishedBook(books) : undefined;
   const featuredTranslationEdition = featuredBook && books ? getTranslationEdition(featuredBook, books) : undefined;
 
   return (
@@ -77,9 +78,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED RELEASE — exactly one book, driven by the `featured` flag
-          (see getFeaturedBook in lib/releaseStatus.ts), so this can never
-          contradict the header CTA or Media's "Current Release" block. */}
+      {/* Marketing priority is independent of the latest dated publication. */}
+      {latestBook && (
+        <section aria-label="Latest Release" className="mx-auto max-w-5xl px-6 py-8 text-center">
+          <p className="eyebrow text-gold-text mb-2">Latest Release</p>
+          <h2 className="font-display text-2xl"><Link to={'/books/' + latestBook.slug + '/'}>{latestBook.title}</Link></h2>
+          <p className="text-sm text-muted mt-2">{formatReleaseDate(latestBook.releaseDate!)}</p>
+        </section>
+      )}
       {featuredBook && <BookLaunchHero book={featuredBook} translationEdition={featuredTranslationEdition} />}
 
       {/* The Gaurav Jyotish Android app, with its Google Play link. */}

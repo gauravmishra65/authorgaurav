@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink } from 'lucide-react';
+import { getBookStatus } from '../lib/releaseStatus';
 import Seo from '../components/Seo';
 import BookSearch from '../components/BookSearch';
 import BookFilters from '../components/BookFilters';
@@ -43,7 +44,7 @@ export default function Books() {
     return books.filter((b) => {
       if (query && !b.title.toLowerCase().includes(query.toLowerCase())) return false;
       if (tag && !(b.categories?.includes(tag) ?? b.genre === tag)) return false;
-      if (status === 'Upcoming' && b.status === 'published') return false;
+      if (status === 'Upcoming' && !getBookStatus(b).isUpcoming) return false;
       if (language !== 'All' && b.language !== language) return false;
       return true;
     });

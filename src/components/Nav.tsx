@@ -3,9 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import SocialLinks from './SocialLinks';
 import MobileNavigation from './MobileNavigation';
-import { fetchBookCategories, fetchBooks } from '../lib/queries';
+import { fetchBookCategories } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
-import { getFeaturedBook } from '../lib/releaseStatus';
 import { samePath } from '../lib/url';
 
 // Journal deliberately links to the existing, populated /blog route rather
@@ -55,15 +54,8 @@ export default function Nav() {
   // /admin/book-categories) so a new category shows up in this dropdown
   // automatically — no code change needed.
   const { data: categories } = useSupabaseData(fetchBookCategories, []);
-  const { data: books } = useSupabaseData(fetchBooks, []);
-  // Same featured-book rule as the homepage hero and Media's "Current
-  // Release" — see getFeaturedBook in lib/releaseStatus.ts. Falls back to
-  // the evergreen "Explore the Books" label while book data hasn't loaded
-  // yet, or if no book is marked featured at all, rather than naming a
-  // specific title that might not be the right one.
-  const featuredBook = books ? getFeaturedBook(books) : undefined;
-  const exploreCtaLabel = featuredBook ? `Explore ${featuredBook.title}` : 'Explore the Books';
-  const exploreCtaHref = featuredBook ? `/books/${featuredBook.slug}/` : '/books/';
+  const exploreCtaLabel = 'Explore the Books';
+  const exploreCtaHref = '/books/';
   const booksMenuLinks = [
     { label: 'All Books', to: '/books/' },
     ...(categories ?? []).map((c) => ({ label: c.navLabel, to: `/books?category=${c.label}` })),

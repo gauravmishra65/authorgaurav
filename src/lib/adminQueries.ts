@@ -1,3 +1,6 @@
+import type { Book } from '../data/books';
+import { getBookStatus } from './releaseStatus';
+import { normalizeBookText } from './bookText';
 import { supabase } from './supabase';
 
 export interface AdminBookRow {
@@ -19,7 +22,7 @@ export interface AdminBookRow {
   image_width: number | null;
   image_height: number | null;
   book_website: string | null;
-  buy_links: { label: string; href: string }[];
+  buy_links: Book['buyLinks'];
   sort_order: number;
   release_date: string | null;
   amazon_in_url: string | null;
@@ -56,6 +59,11 @@ export async function fetchAdminBooks(): Promise<AdminBookRow[]> {
 }
 
 export async function saveBook(book: Partial<AdminBookRow>): Promise<void> {
+  const computed = getBookStatus({ releaseDate: book.release_date ?? undefined, buyLinks: book.buy_links ?? [] });
+  // Maintain the legacy column for old clients; the public UI never reads it.
+  book = { ...book, tagline: book.tagline === undefined ? undefined : normalizeBookText(book.tagline),
+    ...(!computed.isUnknown ? { status: computed.isPublished ? 'published' : computed.isPreorder ? 'preorder' : 'upcoming' } : {}) };
+
   const { error } = book.id
     ? await supabase.from('authorgaurav_books').update(book).eq('id', book.id)
     : await supabase.from('authorgaurav_books').insert(book);

@@ -1,3 +1,4 @@
+import { getBookStatus } from '../../lib/releaseStatus';
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2, Plus } from 'lucide-react';
 import {
@@ -75,6 +76,10 @@ export default function AdminBooks() {
       setError(slugProblem);
       return;
     }
+    if (editing.featured && books.some(book => book.featured && book.id !== editing.id)) {
+      setError('Clear the existing Featured Book before choosing another.');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -97,7 +102,7 @@ export default function AdminBooks() {
   const updateBuyLink = (index: number, href: string) => {
     if (!editing) return;
     const links = [...(editing.buy_links ?? [])];
-    links[index] = { ...links[index], href };
+    links[index] = { ...links[index], href, kind: undefined, verifiedAt: undefined };
     setEditing({ ...editing, buy_links: links });
   };
 
@@ -119,7 +124,7 @@ export default function AdminBooks() {
               <div>
                 <p className="font-display text-ink">
                   {b.title}
-                  {b.status === 'upcoming' && <span className="ml-2 label-caps text-2xs text-gold-text border border-gold/40 rounded-full px-2 py-0.5 align-middle">Upcoming</span>}
+                  {!getBookStatus({ releaseDate: b.release_date ?? undefined, buyLinks: b.buy_links }).isPublished && <span className="ml-2 label-caps text-2xs text-gold-text border border-gold/40 rounded-full px-2 py-0.5 align-middle">{getBookStatus({ releaseDate: b.release_date ?? undefined, buyLinks: b.buy_links }).publicLabel}</span>}
                 </p>
                 <p className="text-2xs text-muted">{b.slug} · {b.genre} · {b.language}</p>
               </div>
@@ -156,12 +161,8 @@ export default function AdminBooks() {
                   <option>English</option><option>Hindi</option>
                 </select>
               </Field>
-              <Field label="Status">
-                <select value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as AdminBookRow['status'] })} className="input">
-                  <option value="published">Published</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="preorder">Preorder</option>
-                </select>
+              <Field label="Publication status (calculated from Release date)">
+                <output>{getBookStatus({ releaseDate: editing.release_date ?? undefined, buyLinks: editing.buy_links ?? [] }).publicLabel}</output>
               </Field>
             </div>
 
@@ -174,8 +175,8 @@ export default function AdminBooks() {
               <Field label="Image height (px)"><input type="number" value={editing.image_height ?? ''} onChange={(e) => setEditing({ ...editing, image_height: e.target.value ? Number(e.target.value) : undefined })} className="input" /></Field>
               <Field label="Gradient (Tailwind classes)"><input value={editing.gradient ?? ''} onChange={(e) => setEditing({ ...editing, gradient: e.target.value })} className="input" /></Field>
               <Field label="Sort order"><input type="number" value={editing.sort_order ?? 0} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} className="input" /></Field>
-              <Field label="Release date (optional)"><input type="date" value={editing.release_date ?? ''} onChange={(e) => setEditing({ ...editing, release_date: e.target.value || null })} className="input" /></Field>
-              <Field label="Current marketing priority (header CTA + homepage hero — should be Yes on only one book)">
+              <Field label="Release date (required for publication labels)"><input type="date" value={editing.release_date ?? ''} onChange={(e) => setEditing({ ...editing, release_date: e.target.value || null })} className="input" /></Field>
+              <Field label="Featured Book (homepage and announcement — choose only one)">
                 <select value={editing.featured ? 'true' : 'false'} onChange={(e) => setEditing({ ...editing, featured: e.target.value === 'true' })} className="input">
                   <option value="false">No</option>
                   <option value="true">Yes</option>
@@ -249,6 +250,12 @@ export default function AdminBooks() {
               {(editing.buy_links ?? []).map((link, i) => (
                 <Field key={link.label} label={link.label}>
                   <input value={link.href} onChange={(e) => updateBuyLink(i, e.target.value)} className="input" />
+                  <span className="block text-xs mt-2">Pre-order verified on (leave empty unless this page accepts pre-orders)</span>
+                  <input type="date" aria-label={link.label + ' pre-order verification date'} value={link.verifiedAt ?? ''} onChange={e => {
+                    const links = [...(editing.buy_links ?? [])];
+                    links[i] = { ...link, kind: e.target.value ? 'preorder' : undefined, verifiedAt: e.target.value || undefined };
+                    setEditing({ ...editing, buy_links: links });
+                  }} className="input" />
                 </Field>
               ))}
             </div>

@@ -25,7 +25,7 @@ import { fetchBooks, fetchBlogPosts, fetchReaderPhotos } from '../lib/queries';
 import { buildBookstoreAvailabilityText } from '../lib/bookstoreAvailability';
 import { buildMilestoneParts } from '../lib/milestoneText';
 import { useSupabaseData } from '../lib/useSupabaseData';
-import { isReleased } from '../lib/releaseStatus';
+import { getBookStatus, getBookSeoTitle, getBookSeoDescription, validReleaseDate } from '../lib/releaseStatus';
 import { trackEvent } from '../lib/analytics';
 import { offbeatLoveBookClubQuestions } from '../data/bookClubQuestions';
 
@@ -87,7 +87,8 @@ export default function BookDetail() {
 
   if (!book) return <Navigate to="/books/" replace />;
 
-  const released = book.releaseDate ? isReleased(book.releaseDate) : false;
+  const status = getBookStatus(book);
+  const released = status.isPublished;
   const theme = getBookTheme(book.slug);
   const isShadowCode = book.slug === 'the-shadow-code';
   const isOffbeatLove = book.slug === 'offbeat-love';
@@ -107,8 +108,8 @@ export default function BookDetail() {
   return (
     <BookThemeProvider theme={theme}>
       <Seo
-        title={book.seoTitle || `${book.title} | Gaurav Mishra`}
-        description={book.seoDescription || book.tagline || book.synopsis.slice(0, 155)}
+        title={getBookSeoTitle(book)}
+        description={getBookSeoDescription(book)}
         path={`/books/${book.slug}`}
         image={book.imageSrc}
         lang={book.language === 'Hindi' ? 'hi' : 'en'}
@@ -130,7 +131,6 @@ export default function BookDetail() {
       </div>
       <BookHero
         book={book}
-        released={released}
         eyebrowOverride={isShadowCode ? 'Techno-Financial Thriller' : isOffbeatLove ? 'Contemporary Romance' : undefined}
         background={isShadowCode ? <ShadowCodeBackground /> : isOffbeatLove ? <OffbeatLoveBackground /> : isLalita ? <LalitaBackground /> : isVishnu ? <VishnuBackground /> : undefined}
         coverWrapperClassName={isShadowCode ? 'scan-line-hover rounded-md' : isOffbeatLove ? 'card-soft-lift rounded-md' : undefined}
@@ -474,7 +474,7 @@ export default function BookDetail() {
         </section>
       )}
 
-      {book.releaseDate ? (
+      {validReleaseDate(book.releaseDate) ? (
         <section className="bg-(--book-bg) bg-grain text-(--book-text)">
           <div className="hairline-solid w-full opacity-30" />
           <div className="mx-auto max-w-4xl px-6 py-16">
@@ -488,13 +488,13 @@ export default function BookDetail() {
             )}
           </div>
         </section>
-      ) : book.status !== 'published' && (
+      ) : status.isUnknown && (
         // No confirmed date yet — an honest placeholder rather than a
         // countdown or availability claim this book can't back up.
         <section className="bg-(--book-bg) bg-grain text-(--book-text)">
           <div className="hairline-solid w-full opacity-30" />
           <div className="mx-auto max-w-2xl px-6 py-16 text-center">
-            <p className="eyebrow mb-3" style={{ color: 'var(--book-accent-text)' }}>Coming Soon</p>
+            <p className="eyebrow mb-3" style={{ color: 'var(--book-accent-text)' }}>{status.publicLabel}</p>
             <p style={{ color: 'var(--book-text)', opacity: 0.8 }}>Publication details will be added when confirmed.</p>
           </div>
         </section>

@@ -11,8 +11,7 @@ import FormatBadge from '../components/FormatBadge';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { trackEvent } from '../lib/analytics';
-import { getFeaturedBook } from '../lib/releaseStatus';
-import type { BookStatus } from '../data/books';
+import { getLatestPublishedBook, getBookAvailabilityLabel } from '../lib/releaseStatus';
 import { AUTHOR_SHORT_BIO as shortBio, AUTHOR_MEDIUM_BIO as mediumBio, AUTHOR_LONG_BIO as longBio } from '../data/author';
 
 const interviewTopics = [
@@ -34,18 +33,9 @@ const pressReleases = [
   },
 ];
 
-function statusLabel(status: BookStatus): string {
-  if (status === 'published') return 'Published';
-  if (status === 'preorder') return 'Preorder';
-  return 'Coming Soon';
-}
-
 export default function Media() {
   const { data: books } = useSupabaseData(fetchBooks, []);
-  // Same featured-book rule as the header and homepage hero — see
-  // getFeaturedBook in lib/releaseStatus.ts — so this can't name a
-  // different "current" book than the rest of the site.
-  const currentRelease = books ? getFeaturedBook(books) : undefined;
+  const currentRelease = books ? getLatestPublishedBook(books) : undefined;
   const covers = books?.filter((b) => b.imageSrc) ?? [];
 
   return (
@@ -124,7 +114,7 @@ export default function Media() {
         <section className="bg-ink bg-grain text-ivory">
           <div className="hairline-solid w-full opacity-30" />
           <div className="mx-auto max-w-3xl px-6 py-16">
-            <p className="eyebrow text-gold-lt mb-6 text-center">Current Release</p>
+            <p className="eyebrow text-gold-lt mb-6 text-center">Latest Release</p>
             <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-start mb-8">
               <BookCover {...currentRelease} size="sm" href={`/books/${currentRelease.slug}/`} />
               <div className="flex-1 text-center sm:text-left">
@@ -132,7 +122,7 @@ export default function Media() {
                 <div className="flex flex-wrap gap-2 justify-center sm:justify-start mb-4">
                   <FormatBadge tone="dark">{currentRelease.genre}</FormatBadge>
                   <LanguageBadge language={currentRelease.language} tone="dark" />
-                  <FormatBadge tone="dark">{statusLabel(currentRelease.status)}</FormatBadge>
+                  <FormatBadge tone="dark">{getBookAvailabilityLabel(currentRelease)}</FormatBadge>
                 </div>
                 <p className="text-ivory/75 leading-relaxed">{currentRelease.tagline}</p>
               </div>

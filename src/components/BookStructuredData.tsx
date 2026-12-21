@@ -1,3 +1,4 @@
+import { getBookStatus, isRealRetailerUrl, validReleaseDate } from '../lib/releaseStatus';
 import type { Book } from '../data/books';
 import { SITE_URL, canonicalUrl as buildUrl } from '../lib/url';
 
@@ -9,8 +10,9 @@ import { SITE_URL, canonicalUrl as buildUrl } from '../lib/url';
  * book today (TODO_CONTENT), so this derives from the URLs that are real. */
 function realBookFormats(book: Book): string[] {
   const formats: string[] = [];
-  if (book.paperbackUrl) formats.push('https://schema.org/Paperback');
-  if (book.kindleUrl) formats.push('https://schema.org/EBook');
+  if (!getBookStatus(book).isPublished) return formats;
+  if (isRealRetailerUrl(book.paperbackUrl)) formats.push('https://schema.org/Paperback');
+  if (isRealRetailerUrl(book.kindleUrl)) formats.push('https://schema.org/EBook');
   return formats;
 }
 
@@ -46,7 +48,7 @@ export function buildBookStructuredData(book: Book, faq?: FaqEntry[]): Record<st
         inLanguage: book.language === 'Hindi' ? 'hi' : 'en',
         image: book.imageSrc ? `${SITE_URL}${book.imageSrc}` : undefined,
         url: canonicalUrl,
-        datePublished: book.releaseDate,
+        datePublished: validReleaseDate(book.releaseDate) ? book.releaseDate : undefined,
         // TODO_CONTENT: isbn13/pageCount are empty for every book today — the
         // schema.org fields simply omit themselves until real values exist.
         isbn: book.isbn13,

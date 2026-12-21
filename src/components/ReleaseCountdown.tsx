@@ -50,7 +50,7 @@ export default function ReleaseCountdown({ releaseDate, className = '' }: Releas
 
   if (released) {
     return (
-      <p className={`font-display text-2xl text-gold-lt ${className}`}>The Shadow Code is Now Available</p>
+      <p className={`font-display text-2xl text-gold-lt ${className}`}>The scheduled release date has arrived.</p>
     );
   }
 

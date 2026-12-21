@@ -1,3 +1,4 @@
+import { getBookBadge } from '../lib/releaseStatus';
 import type { ReactNode } from 'react';
 import { ExternalLink, Mail, PlayCircle } from 'lucide-react';
 import type { Book } from '../data/books';
@@ -11,7 +12,6 @@ import { trackEvent } from '../lib/analytics';
 
 interface BookHeroProps {
   book: Book;
-  released: boolean;
   /** Overrides the generic genre eyebrow — used for Shadow Code's "Techno-Financial Thriller" label. */
   eyebrowOverride?: string;
   /** Optional decorative layer rendered behind the hero content (e.g. ShadowCodeBackground). */
@@ -30,7 +30,7 @@ interface BookHeroProps {
  * sample/trailer CTAs when they exist. Reads the `--book-*` theme variables
  * a BookThemeProvider ancestor sets, so it looks right for any book without
  * needing to know which one it is. */
-export default function BookHero({ book, released, eyebrowOverride, background, coverWrapperClassName, purchaseButtonClassName, readerCircleHref, introLine }: BookHeroProps) {
+export default function BookHero({ book, eyebrowOverride, background, coverWrapperClassName, purchaseButtonClassName, readerCircleHref, introLine }: BookHeroProps) {
   const isHindi = book.language === 'Hindi';
   const isDevotional = book.genre === 'Devotional';
   const roleLabel = isDevotional
@@ -52,9 +52,9 @@ export default function BookHero({ book, released, eyebrowOverride, background, 
             <div className="flex items-center gap-3 flex-wrap mb-3">
               <p className="eyebrow text-(--book-accent-text)">{eyebrowOverride ?? book.genre}</p>
               <LanguageBadge language={book.language} tone="book" />
-              {book.status !== 'published' && (
+              {getBookBadge(book) && (
                 <FormatBadge tone="book">
-                  {released ? 'Now Available' : book.status === 'preorder' ? 'Preorder' : 'Coming Soon'}
+                  {getBookBadge(book)}
                 </FormatBadge>
               )}
             </div>

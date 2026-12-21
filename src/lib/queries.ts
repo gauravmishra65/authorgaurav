@@ -1,3 +1,5 @@
+import { sortBooksByReleaseDate } from './releaseStatus';
+import { normalizeBookText } from './bookText';
 import { supabase } from './supabase';
 import type { Book, Testimonial } from '../data/books';
 import type { Post } from '../data/posts';
@@ -28,7 +30,7 @@ interface BookRow {
   image_width: number | null;
   image_height: number | null;
   book_website: string | null;
-  buy_links: { label: string; href: string }[];
+  buy_links: Book['buyLinks'];
   release_date: string | null;
   amazon_in_url: string | null;
   amazon_us_url: string | null;
@@ -77,8 +79,8 @@ function mapBook(row: BookRow, testimonials: Testimonial[]): Book {
     titleHtml: row.title_html ?? undefined,
     subtitle: row.subtitle ?? undefined,
     author: row.author,
-    tagline: row.tagline,
-    synopsis: row.synopsis,
+    tagline: normalizeBookText(row.tagline),
+    synopsis: normalizeBookText(row.synopsis),
     genre: row.genre,
     categories: row.categories ?? undefined,
     language: row.language,
@@ -117,13 +119,13 @@ function mapBook(row: BookRow, testimonials: Testimonial[]): Book {
     themes: row.themes ?? undefined,
     readingAudience: row.reading_audience ?? undefined,
     seoTitle: row.seo_title ?? undefined,
-    seoDescription: row.seo_description ?? undefined,
+    seoDescription: row.seo_description ? normalizeBookText(row.seo_description) : undefined,
   };
 }
 
 export async function fetchBooks(): Promise<Book[]> {
   const [{ data: bookRows, error: booksError }, { data: testimonialRows, error: testimonialsError }] = await Promise.all([
-    supabase.from('authorgaurav_books').select('*').order('sort_order'),
+    supabase.from('authorgaurav_books').select('*').order('release_date', { ascending: false, nullsFirst: false }),
     supabase.from('authorgaurav_testimonials').select('id, book_id, quote, name, source, source_url, date, featured, author_reply').eq('verified', true).order('sort_order'),
   ]);
 
@@ -138,7 +140,7 @@ export async function fetchBooks(): Promise<Book[]> {
     testimonialsByBook.set(t.book_id, list);
   }
 
-  return ((bookRows ?? []) as BookRow[]).map((row) => mapBook(row, testimonialsByBook.get(row.id) ?? []));
+  return sortBooksByReleaseDate(((bookRows ?? []) as BookRow[]).map((row) => mapBook(row, testimonialsByBook.get(row.id) ?? [])));
 }
 
 export interface FeaturedTestimonial extends Testimonial {

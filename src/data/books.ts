@@ -1,3 +1,5 @@
+import { getBookStatus, getVerifiedPreorderOptions, isRealRetailerUrl } from '../lib/releaseStatus';
+
 export type Genre = 'Fiction' | 'Memoir' | 'Devotional';
 export type Language = 'English' | 'Hindi';
 export type BookStatus = 'published' | 'upcoming' | 'preorder';
@@ -31,6 +33,7 @@ export interface Book {
    * and Offbeat Love are both `Fiction`, but Thriller vs Romance). */
   categories?: string[];
   language: Language;
+  /** Legacy database value retained for auditing, never used for public release decisions. */
   status: BookStatus;
   isHindi?: boolean;
   gradient: string;
@@ -39,9 +42,9 @@ export interface Book {
   imageWidth?: number;
   imageHeight?: number;
   bookWebsite?: string;
-  buyLinks: { label: string; href: string }[];
+  buyLinks: { label: string; href: string; kind?: 'preorder'; verifiedAt?: string }[];
   testimonials?: Testimonial[];
-  /** ISO date (YYYY-MM-DD) the book releases or released. Drives the countdown/"Now Available" state. */
+  /** ISO date (YYYY-MM-DD); the sole source of publication chronology. Retailer availability is separate. */
   releaseDate?: string;
   /** Amazon India (amazon.in) and Amazon US (amazon.com) listings, kept as
    * separate fields so each storefront has its own button and its own admin
@@ -58,11 +61,7 @@ export interface Book {
    * not a retailer, so it's rendered separately from getBuyOptions() rather
    * than folded into the buy-links list. */
   goodreadsUrl?: string;
-  /** Marks this as the single current marketing-priority book — drives the
-   * header CTA, the homepage hero, and Media's "Current Release" block
-   * (see `getFeaturedBook` in `lib/releaseStatus.ts`). Should be true on
-   * exactly one book at a time; the admin book editor doesn't enforce this
-   * automatically, so check for a stray second `true` after changing it. */
+  /** Marketing priority only; independent of publication chronology. */
   featured?: boolean;
   /** Sales-milestone banner on the book page (e.g. "850+ copies sold in
    * September 2026"). Shown only when milestoneSalesCount is set — admin
@@ -111,7 +110,7 @@ export function marketplaceLabel(label: string, href: string): string {
   return label;
 }
 
-const isRealHref = (href: string | undefined): href is string => Boolean(href) && href !== '#';
+const isRealHref = isRealRetailerUrl;
 const isAmazonEntry = (link: { label: string }) => link.label.trim().toLowerCase() === 'amazon';
 
 /** Every real Amazon listing for a book, Amazon-IN first, then Amazon-US.
@@ -161,7 +160,15 @@ export function getBuyOptions(book: Pick<Book, 'buyLinks' | 'kindleUrl' | 'paper
   if (book.shopifyUrl) options.push({ label: 'Shopify', href: book.shopifyUrl });
   if (book.shopeeUrl) options.push({ label: 'Shopee', href: book.shopeeUrl });
   if (book.lazadaUrl) options.push({ label: 'Lazada', href: book.lazadaUrl });
-  return options;
+  return options.filter(option => isRealRetailerUrl(option.href));
+}
+
+/** Only date-confirmed publications or explicitly verified pre-orders get purchase CTAs. */
+export function getPurchaseOptions(book: Book): BuyOption[] {
+  const status = getBookStatus(book);
+  if (status.isPublished) return getBuyOptions(book);
+  if (status.isPreorder) return getVerifiedPreorderOptions(book).map(link => ({ label: 'Pre-order on ' + link.label, href: link.href }));
+  return [];
 }
 
 // Same-story translation pairs (English slug -> Hindi slug). Each language

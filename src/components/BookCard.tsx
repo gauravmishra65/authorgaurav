@@ -1,5 +1,6 @@
+import { getBookBadge } from '../lib/releaseStatus';
 import { Link } from 'react-router-dom';
-import { getBuyOptions, type Book } from '../data/books';
+import { getPurchaseOptions, type Book } from '../data/books';
 import BookCover from './BookCover';
 import LanguageBadge from './LanguageBadge';
 import FormatBadge from './FormatBadge';
@@ -26,11 +27,11 @@ interface BookCardProps {
 
 /** One book in a catalog grid — cover, title, language/status badges, a
  * one-line description, optionally buy options (same set as
- * BookPurchasePanel, via `getBuyOptions`), and Explore Book. Cover aspect
+ * BookPurchasePanel, via `getPurchaseOptions`), and Explore Book. Cover aspect
  * ratio is never stretched — BookCover already sizes by its own fixed
  * w/h classes. */
 export default function BookCard({ book, source, showRetailerButtons, showSalesBadge = false }: BookCardProps) {
-  const buyOptions = getBuyOptions(book);
+  const buyOptions = getPurchaseOptions(book);
   const onExplore = () => trackEvent('book_explore', { book: book.slug, source });
 
   return (
@@ -42,7 +43,7 @@ export default function BookCard({ book, source, showRetailerButtons, showSalesB
       <div className="flex items-center gap-2 flex-wrap justify-center">
         <LanguageBadge language={book.language} />
         <FormatBadge>{book.categories?.[0] ?? book.genre}</FormatBadge>
-        {book.status !== 'published' && <FormatBadge>{book.status === 'preorder' ? 'Preorder' : 'Coming Soon'}</FormatBadge>}
+        {getBookBadge(book) && <FormatBadge>{getBookBadge(book)}</FormatBadge>}
       </div>
       <Link to={`/books/${book.slug}/`} onClick={onExplore} className="font-display text-lg text-ink hover:text-gold-text transition-colors">
         {book.title}

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { getBookStatus } from '../lib/releaseStatus';
 import Seo from '../components/Seo';
 import BookCover from '../components/BookCover';
 import Divider from '../components/Divider';
@@ -103,12 +104,13 @@ export default function StartHere() {
                   <h2 className="font-display text-lg text-ink mb-3 leading-snug">{question}</h2>
                   <BookCover {...book} size="sm" href={`/books/${book.slug}/`} onClick={handleClick} />
                   <p className="text-sm text-muted leading-relaxed mt-5 mb-6">{description}</p>
+                  {!getBookStatus(book).isPublished && <p className="text-sm text-muted mb-4">{getBookStatus(book).publicLabel}</p>}
                   <Link
                     to={`/books/${book.slug}/`}
                     onClick={handleClick}
                     className="btn-caps btn-gold-outline inline-flex items-center gap-2 rounded-xs px-5 py-2.5 text-2xs mt-auto"
                   >
-                    {cta} <ArrowRight size={16} />
+                    {getBookStatus(book).isPublished ? cta : 'Explore the Book'} <ArrowRight size={16} />
                   </Link>
                 </div>
               );

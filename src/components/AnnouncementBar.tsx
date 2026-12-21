@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { activeAnnouncement } from '../data/announcement';
+import { getBookAnnouncement } from '../data/announcement';
+import { fetchBooks } from '../lib/queries';
+import { useSupabaseData } from '../lib/useSupabaseData';
 
 export default function AnnouncementBar() {
+  const { data: books } = useSupabaseData(fetchBooks, []);
+  const activeAnnouncement = getBookAnnouncement(books ?? []);
   if (!activeAnnouncement) return null;
 
   return (

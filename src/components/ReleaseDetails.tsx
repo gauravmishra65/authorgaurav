@@ -1,89 +1,28 @@
-import { ExternalLink } from 'lucide-react';
-import { getAmazonLinks, marketplaceLabel, type Book } from '../data/books';
-import { formatReleaseDate, isReleased } from '../lib/releaseStatus';
+import { getPurchaseOptions, type Book } from '../data/books';
+import { formatReleaseDate, getBookStatus, validReleaseDate } from '../lib/releaseStatus';
 
-interface ReleaseDetailsProps {
-  book: Book;
-  className?: string;
-}
-
-/** Human-readable retailer name for a paperback URL. Only used when a book
- * has more than one real paperback option and they need to be told apart
- * (e.g. Shadow Code's Notion Press edition vs. its Amazon listing). Falls
- * back to a generic name for publishers not in this list rather than guessing. */
-function paperbackRetailerName(url: string): string {
-  const host = (() => {
-    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
-  })();
-  if (host.includes('notionpress')) return 'Notion Press';
-  if (host.includes('rajmangalpublishers')) return 'Rajmangal Publishers';
-  if (host.includes('amazon') || host.includes('amzn')) return marketplaceLabel('Amazon', url);
-  if (host.includes('flipkart')) return 'Flipkart';
-  return 'Publisher';
-}
-
-export default function ReleaseDetails({ book, className = '' }: ReleaseDetailsProps) {
-  const released = book.releaseDate ? isReleased(book.releaseDate) : false;
-
-  // Most books have a single paperback link. A few (Shadow Code) also have real
-  // Amazon listings (Amazon-IN and/or Amazon-US) — surface all of them under
-  // Paperback rather than only ever showing one, so no retailer gets hidden.
-  const paperbackOptions = [
-    ...(book.paperbackUrl ? [{ label: paperbackRetailerName(book.paperbackUrl), href: book.paperbackUrl }] : []),
-    ...getAmazonLinks(book).filter((l) => l.href !== book.paperbackUrl),
-  ];
-
+export default function ReleaseDetails({ book, className = '' }: { book: Book; className?: string }) {
+  const status = getBookStatus(book);
+  const options = getPurchaseOptions(book);
   return (
-    <div className={`rounded-md border border-gold/25 bg-ink-soft/60 p-6 sm:p-8 ${className}`}>
+    <div className={`rounded-md border border-gold/25 bg-ink-soft p-6 sm:p-8 ${className}`}>
       <dl className="grid gap-5 sm:grid-cols-2">
-        {book.releaseDate && (
-          <div>
-            <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Release Date</dt>
-            <dd className="text-ivory">{released ? 'Now Available' : formatReleaseDate(book.releaseDate)}</dd>
-          </div>
-        )}
         <div>
-          <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Paperback</dt>
-          <dd className="text-ivory">
-            {paperbackOptions.length > 1 ? (
-              <ul className="space-y-1">
-                {paperbackOptions.map((opt) => (
-                  <li key={opt.href}>
-                    <a href={opt.href} target="_blank" rel="noopener noreferrer" className="text-gold-lt hover:text-ivory transition-colors underline underline-offset-2">
-                      Buy on {opt.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : paperbackOptions.length === 1 ? (
-              <a href={paperbackOptions[0].href} target="_blank" rel="noopener noreferrer" className="text-gold-lt hover:text-ivory transition-colors underline underline-offset-2">Buy the Paperback</a>
-            ) : book.releaseDate && !released ? (
-              `Available ${formatReleaseDate(book.releaseDate)}`
-            ) : (
-              'Coming Soon'
-            )}
-          </dd>
+          <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Release Date</dt>
+          <dd className="text-ivory">{validReleaseDate(book.releaseDate) ? formatReleaseDate(book.releaseDate) : 'Publication date to be confirmed'}</dd>
         </div>
         <div>
-          <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Kindle</dt>
+          <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Publication Status</dt>
+          <dd className="text-ivory">{status.publicLabel}</dd>
+        </div>
+        <div>
+          <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Retailers and Editions</dt>
           <dd className="text-ivory">
-            {book.kindleUrl ? (
-              <a href={book.kindleUrl} target="_blank" rel="noopener noreferrer" className="text-gold-lt hover:text-ivory transition-colors underline underline-offset-2">{released ? 'Buy on Kindle' : 'Pre-order on Kindle'}</a>
-            ) : (
-              'Coming Soon'
-            )}
+            {options.length ? <ul className="space-y-2">{options.map(option => (
+              <li key={option.label + option.href}><a href={option.href} target="_blank" rel="noopener noreferrer" className="text-gold-lt underline underline-offset-2">{option.label}</a></li>
+            ))}</ul> : 'Retailer availability has not been confirmed.'}
           </dd>
         </div>
-        {book.bookWebsite && (
-          <div>
-            <dt className="label-caps text-2xs text-gold-lt/80 mb-1">Official Site</dt>
-            <dd>
-              <a href={book.bookWebsite} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-gold-lt hover:text-ivory transition-colors">
-                Visit the Book Website <ExternalLink size={16} />
-              </a>
-            </dd>
-          </div>
-        )}
       </dl>
     </div>
   );

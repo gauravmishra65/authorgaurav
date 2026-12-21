@@ -1,25 +1,76 @@
 import type { Book } from '../data/books';
 
-export function isReleased(releaseDate: string): boolean {
-  return Date.now() >= new Date(releaseDate).getTime();
+export const NEW_RELEASE_WINDOW_DAYS = 90;
+// Date-only publication records change state at midnight UTC for every reader.
+export function validReleaseDate(value: string | undefined): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
-
+export function isRealRetailerUrl(value: string | undefined): value is string {
+  try {
+    const url = new URL(value ?? '');
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password &&
+      !/(^|\.)(example\.(com|org|net)|localhost)$|\.(invalid|test)$/.test(url.hostname);
+  } catch { return false; }
+}
+export function isReleased(releaseDate: string, now = new Date()): boolean {
+  return validReleaseDate(releaseDate) && releaseDate <= now.toISOString().slice(0, 10);
+}
 export function formatReleaseDate(releaseDate: string): string {
-  return new Date(releaseDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return validReleaseDate(releaseDate)
+    ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(releaseDate + 'T00:00:00Z'))
+    : 'Publication date to be confirmed';
 }
-
-/** Single source of truth for "which book is the current marketing
- * priority" — drives the header CTA, the homepage hero, and Media's
- * "Current Release" block, so none of them can contradict each other.
- * `featured` is meant to be true on exactly one book at a time (enforced
- * by convention in the admin, not a DB constraint); if none is marked,
- * falls back to the most recently released published book so the site
- * still shows something sensible rather than nothing. */
-export function getFeaturedBook(books: Book[]): Book | undefined {
-  const marked = books.find((b) => b.featured);
-  if (marked) return marked;
-
-  const released = books.filter((b) => b.status === 'published' && b.releaseDate && isReleased(b.releaseDate));
-  if (released.length === 0) return undefined;
-  return released.reduce((latest, b) => (new Date(b.releaseDate!) > new Date(latest.releaseDate!) ? b : latest));
+type StatusBook = Pick<Book, 'releaseDate' | 'buyLinks'> & Partial<Pick<Book, 'id' | 'slug' | 'featured'>>;
+export function getVerifiedPreorderOptions(book: StatusBook, now = new Date()) {
+  return book.buyLinks.filter(link => link.kind === 'preorder' && isRealRetailerUrl(link.href) &&
+    validReleaseDate(link.verifiedAt) && link.verifiedAt <= now.toISOString().slice(0, 10));
+}
+export function getBookStatus(book: StatusBook, books: Book[] = [], now = new Date()) {
+  const hasDate = validReleaseDate(book.releaseDate);
+  const isPublished = hasDate && isReleased(book.releaseDate!, now);
+  const isUpcoming = hasDate && !isPublished;
+  const isPreorder = isUpcoming && getVerifiedPreorderOptions(book, now).length > 0;
+  const age = hasDate ? (Date.parse(now.toISOString().slice(0, 10) + 'T00:00:00Z') - Date.parse(book.releaseDate + 'T00:00:00Z')) / 86400000 : NaN;
+  const latest = books.length ? getLatestPublishedBook(books, now) : undefined;
+  return {
+    isPublished, isUpcoming, isPreorder, isUnknown: !hasDate,
+    isLatestRelease: Boolean(latest && latest.id === book.id),
+    isNewRelease: isPublished && age < NEW_RELEASE_WINDOW_DAYS,
+    isFeatured: Boolean(book.featured),
+    publicLabel: isPublished ? 'Published' : isPreorder ? 'Pre-order' : isUpcoming ? 'Coming Soon' : 'Publication date to be confirmed',
+  };
+}
+// Separate language editions are independent products; ties use slug, never marketing order.
+export function getLatestPublishedBook(books: Book[], now = new Date()): Book | undefined {
+  return books.filter(book => book.releaseDate && isReleased(book.releaseDate, now))
+    .sort((a, b) => b.releaseDate!.localeCompare(a.releaseDate!) || a.slug.localeCompare(b.slug))[0];
+}
+export function getCurrentMarketingBook(books: Book[]): Book | undefined {
+  return books.filter(book => book.featured).sort((a, b) => a.slug.localeCompare(b.slug))[0];
+}
+export const getFeaturedBook = getCurrentMarketingBook;
+export function getBookAvailabilityLabel(book: Book, now = new Date()): string {
+  const status = getBookStatus(book, [], now);
+  const hasRetailer = [book.amazonInUrl, book.amazonUsUrl, book.kindleUrl, book.paperbackUrl, book.shopifyUrl, book.shopeeUrl, book.lazadaUrl, ...book.buyLinks.map(link => link.href)].some(isRealRetailerUrl);
+  return status.isPublished && hasRetailer ? 'Available now' : status.publicLabel;
+}
+export function getBookBadge(book: Book, now = new Date()): string {
+  const status = getBookStatus(book, [], now);
+  return status.isNewRelease ? 'New Release' : status.isPublished ? '' : status.publicLabel;
+}
+export function sortBooksByReleaseDate(books: Book[]): Book[] {
+  return [...books].sort((a, b) => (validReleaseDate(b.releaseDate) ? b.releaseDate : '').localeCompare(validReleaseDate(a.releaseDate) ? a.releaseDate : '') || a.slug.localeCompare(b.slug));
+}
+export function getBookSeoTitle(book: Book): string {
+  const status = getBookStatus(book);
+  const base = book.seoTitle && !hasReleaseClaim(book.seoTitle) ? book.seoTitle : book.title + ' by ' + book.author;
+  return base + (status.isUpcoming ? ' | ' + status.publicLabel : '');
+}
+const hasReleaseClaim = (text: string) => /\b(latest (book|release)|new release|current release|upcoming|coming soon|pre-?order|available now|now available)\b/i.test(text);
+export function getBookSeoDescription(book: Book): string {
+  const status = getBookStatus(book);
+  const source = book.seoDescription && !hasReleaseClaim(book.seoDescription) ? book.seoDescription : book.tagline || book.synopsis;
+  return (status.isUpcoming ? status.publicLabel + '. ' : '') + source.slice(0, 160);
 }

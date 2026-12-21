@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import BookCover from './BookCover';
 import ReleaseCountdown from './ReleaseCountdown';
 import SalesBadge from './SalesBadge';
-import { formatReleaseDate, isReleased } from '../lib/releaseStatus';
+import { formatReleaseDate, getBookStatus } from '../lib/releaseStatus';
 import type { Book } from '../data/books';
 
 interface BookLaunchHeroProps {
@@ -23,11 +23,7 @@ interface BookLaunchHeroProps {
  * (BookDetail.tsx / BookHero.tsx) — nothing here is lost, just not
  * duplicated on the homepage. */
 export default function BookLaunchHero({ book, translationEdition }: BookLaunchHeroProps) {
-  // Published books without a stored releaseDate (several don't have one)
-  // must still read as "Now Available", not "New Release" — status is the
-  // real source of truth here, releaseDate only matters for books that
-  // aren't out yet (to drive the countdown below).
-  const released = book.status === 'published' || (book.releaseDate ? isReleased(book.releaseDate) : false);
+  const status = getBookStatus(book);
 
   return (
     <section className="bg-ink bg-grain text-ivory relative overflow-hidden">
@@ -35,7 +31,7 @@ export default function BookLaunchHero({ book, translationEdition }: BookLaunchH
       <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-rose/10 via-transparent to-transparent" />
 
       <div className="relative mx-auto max-w-5xl px-6 py-16">
-        {!released && book.releaseDate && (
+        {status.isUpcoming && book.releaseDate && (
           <div className="mb-12 pb-10 border-b border-gold/15 text-center">
             <p className="eyebrow text-gold-text mb-6">Releasing In</p>
             <ReleaseCountdown releaseDate={book.releaseDate} />
@@ -60,14 +56,14 @@ export default function BookLaunchHero({ book, translationEdition }: BookLaunchH
           </div>
 
           <div className="text-center md:text-left">
-            <p className="eyebrow text-gold-lt mb-3">{book.genre}</p>
+            <p className="eyebrow text-gold-lt mb-3">Featured Book · {book.genre}</p>
             <h2 className="font-display text-3xl md:text-5xl mb-4">{book.title}</h2>
             <p className="text-ivory/80 leading-relaxed text-lg italic mb-5 max-w-xl mx-auto md:mx-0">{book.tagline}</p>
             <p className="text-ivory/70 leading-relaxed mb-7 max-w-xl mx-auto md:mx-0">{book.synopsis}</p>
 
-            {!released && book.releaseDate && (
+            {status.isUpcoming && book.releaseDate && (
               <p className="label-caps text-2xs text-gold-lt border border-gold/40 rounded-full px-3 py-1 inline-block mb-7">
-                Coming {formatReleaseDate(book.releaseDate)}
+                {status.publicLabel} · {formatReleaseDate(book.releaseDate)}
               </p>
             )}
 

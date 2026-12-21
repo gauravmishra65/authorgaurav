@@ -17,7 +17,7 @@ interface MobileNavigationProps {
   /** Links tucked into the desktop "More" dropdown — rendered after primaryLinks under a small heading, since mobile has no dropdown to hide them in. */
   secondaryLinks: NavLink[];
   toggleButtonRef: RefObject<HTMLButtonElement | null>;
-  /** Same featured-book CTA as the desktop nav — see getFeaturedBook in lib/releaseStatus.ts. */
+  /** Same evergreen book-catalogue CTA as the desktop navigation. */
   exploreCtaLabel: string;
   exploreCtaHref: string;
 }

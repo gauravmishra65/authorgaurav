@@ -1,4 +1,4 @@
-import { getBuyOptions, type Book } from '../data/books';
+import { getPurchaseOptions, type Book } from '../data/books';
 import RetailerButton from './RetailerButton';
 import FormatBadge from './FormatBadge';
 
@@ -12,11 +12,11 @@ interface BookPurchasePanelProps {
 
 /** Retailer buttons + confirmed format badges for a book — used in the hero
  * and reusable anywhere else a book's purchase options need to appear.
- * Buy options come from `getBuyOptions`, the same helper BookCarousel and
+ * Buy options come from `getPurchaseOptions`, the same helper BookCarousel and
  * BookCard use, so every page shows the same real (non-placeholder)
  * options for a given book. */
 export default function BookPurchasePanel({ book, variant = 'solid', className = '', buttonClassName }: BookPurchasePanelProps) {
-  const buyOptions = getBuyOptions(book);
+  const buyOptions = getPurchaseOptions(book);
 
   return (
     <div className={className}>

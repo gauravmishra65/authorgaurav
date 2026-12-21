@@ -1,12 +1,25 @@
+import { getTranslationEdition, type Book } from './books';
+import { getCurrentMarketingBook, getBookAvailabilityLabel } from '../lib/releaseStatus';
+
 export interface Announcement {
   message: string;
   ctaLabel: string;
   ctaHref: string;
 }
 
-// Set to null to hide the site-wide announcement bar.
-export const activeAnnouncement: Announcement | null = {
-  message: 'The Shadow Code available in Hindi & English - a new thriller from Gaurav Mishra.',
-  ctaLabel: 'Discover the Book',
-  ctaHref: '/books/the-shadow-code/',
-};
+export function getBookAnnouncement(books: Book[]): Announcement | null {
+  const book = getCurrentMarketingBook(books);
+  if (!book) return null;
+  const translation = getTranslationEdition(book, books);
+  const availability = getBookAvailabilityLabel(book);
+  const languages = [book, ...(translation ? [translation] : [])]
+    .filter(edition => getBookAvailabilityLabel(edition) === 'Available now')
+    .map(edition => edition.language);
+  return {
+    message: availability === 'Available now'
+      ? `${book.title} is available in ${[...new Set(languages)].join(' and ')}.`
+      : `${book.title} — ${availability}.`,
+    ctaLabel: 'Explore the Book',
+    ctaHref: `/books/${book.slug}/`,
+  };
+}
