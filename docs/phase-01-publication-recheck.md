@@ -1,5 +1,7 @@
 # Phase 01 — Publication recheck
 
+**Later revalidation:** the live निर्दोष गैंगस्टर date changed to **2 November 2025** after this recheck. The [full revalidation report](phase-01-revalidation-report.md) records the latest data and all rerun tests. The table below preserves the earlier observation.
+
 Checked the live `public.authorgaurav_books` table on 21 December 2026 at approximately 13:48 UTC. Read-only database query and `npm run validate:release-status` agree: all 15 books now have valid release dates. The six missing-date issues from the original audit are resolved.
 
 ## Newly recorded dates

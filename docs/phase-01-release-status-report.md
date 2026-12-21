@@ -1,5 +1,7 @@
 # Phase 01 — Release Status Report
 
+**Full revalidation, 21 December 2026 at approximately 13:56 UTC:** typecheck, lint, 47 unit tests, 211 browser tests, 12 production-build browser tests and the 40-route build pass. Current-data checks pass for all 15 built book pages. One stored-status mismatch and 16 dependency advisories remain. The live निर्दोष गैंगस्टर date is now 2 November 2025. See the [revalidation report](phase-01-revalidation-report.md) for current results; earlier observations below remain historical.
+
 **Latest recheck, 21 December 2026 at approximately 13:48 UTC:** all six missing dates are now recorded in the live Book table. The release validator now reports only the English Zero Account stored-status mismatch. See the [publication recheck](phase-01-publication-recheck.md) for the current dates and results. The original audit below and its rollback backup are retained as historical evidence; its missing-date counts are superseded by this recheck.
 
 Date: 21 December 2026. Website: https://authorgaurav.com/.
