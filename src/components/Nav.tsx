@@ -3,8 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import SocialLinks from './SocialLinks';
 import MobileNavigation from './MobileNavigation';
-import { fetchBookCategories } from '../lib/queries';
-import { useSupabaseData } from '../lib/useSupabaseData';
+import { readerGroups, readerGroupHref } from '../lib/readerDiscovery';
 import { samePath } from '../lib/url';
 
 // Journal deliberately links to the existing, populated /blog route rather
@@ -50,16 +49,11 @@ export default function Nav() {
   const [booksMenuOpen, setBooksMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const location = useLocation();
-  // Categories come from authorgaurav_book_categories (managed at
-  // /admin/book-categories) so a new category shows up in this dropdown
-  // automatically — no code change needed.
-  const { data: categories } = useSupabaseData(fetchBookCategories, []);
   const exploreCtaLabel = 'Explore the Books';
   const exploreCtaHref = '/books/';
   const booksMenuLinks = [
     { label: 'All Books', to: '/books/' },
-    ...(categories ?? []).map((c) => ({ label: c.navLabel, to: `/books?category=${c.label}` })),
-    { label: 'Upcoming Books', to: '/books/?status=Upcoming' },
+    ...readerGroups.filter(group => group !== 'All').map(group => ({ label: group === 'Upcoming' ? 'Upcoming Books' : group, to: readerGroupHref(group) })),
   ];
   const toggleRef = useRef<HTMLButtonElement>(null);
   const booksMenuRef = useRef<HTMLLIElement>(null);

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 // while the live app renders invisibly, then swaps the two in one step. These
 // tests guard that behaviour on the production build, where it actually runs.
 
-const routes = ['/', '/books/', '/books/the-shadow-code/', '/start-here/', '/privacy-policy/'];
+const routes = ['/', '/books/', '/books/the-shadow-code/', '/start-here/', '/privacy-policy/', '/where-to-buy/'];
 
 async function waitForSwap(page: Page) {
   await page.waitForFunction(() => !document.getElementById('root') && !!document.getElementById('app'), undefined, { timeout: 10000 });
@@ -62,4 +62,14 @@ test('current page is highlighted in the nav on the canonical slashed URL', asyn
   await page.goto('/start-here/');
   await waitForSwap(page);
   await expect(page.locator('header a[aria-current="page"]')).toHaveText(/start here/i);
+});
+
+test('purchase edition is applied after the production page becomes interactive', async ({ page }) => {
+  await page.goto('/where-to-buy/?book=the-shadow-code');
+  await waitForSwap(page);
+  await expect(page.locator('main')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.getByLabel('Book and language edition')).toHaveValue('the-shadow-code');
+  await expect(page.locator('[data-purchase-book]')).toHaveCount(1);
+  await expect(page.locator('[data-purchase-book]')).toHaveAttribute('data-purchase-book', 'the-shadow-code');
 });

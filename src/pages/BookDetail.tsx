@@ -28,6 +28,7 @@ import { useSupabaseData } from '../lib/useSupabaseData';
 import { getBookStatus, getBookSeoTitle, getBookSeoDescription, validReleaseDate } from '../lib/releaseStatus';
 import { trackEvent } from '../lib/analytics';
 import { offbeatLoveBookClubQuestions } from '../data/bookClubQuestions';
+import { getTranslationEdition } from '../data/books';
 
 const shadowCodeWhyReaders = [
   'Suspense built on a real anxiety: financial data, surveillance, and who’s really watching whom.',
@@ -131,6 +132,7 @@ export default function BookDetail() {
       </div>
       <BookHero
         book={book}
+        translationEdition={getTranslationEdition(book, books ?? [])}
         eyebrowOverride={isShadowCode ? 'Techno-Financial Thriller' : isOffbeatLove ? 'Contemporary Romance' : undefined}
         background={isShadowCode ? <ShadowCodeBackground /> : isOffbeatLove ? <OffbeatLoveBackground /> : isLalita ? <LalitaBackground /> : isVishnu ? <VishnuBackground /> : undefined}
         coverWrapperClassName={isShadowCode ? 'scan-line-hover rounded-md' : isOffbeatLove ? 'card-soft-lift rounded-md' : undefined}
@@ -230,7 +232,7 @@ export default function BookDetail() {
       {/* 8. Full story introduction */}
       <section lang={isHindiRelabel ? 'hi' : undefined} className="bg-[color-mix(in_srgb,var(--book-surface)_15%,white)] px-6 py-16">
         <div className="mx-auto max-w-prose">
-          <p className="eyebrow text-gold-text mb-3">{isLalita ? 'पुस्तक के बारे में' : isVishnu ? 'पुस्तक का उद्देश्य' : 'Synopsis'}</p>
+          <h2 className="font-display text-2xl text-ink mb-5">{isLalita ? 'पुस्तक के बारे में' : isVishnu ? 'पुस्तक का उद्देश्य' : 'About ' + book.title}</h2>
           <div className="prose-literary">
             <p>{book.synopsis}</p>
           </div>
@@ -267,8 +269,8 @@ export default function BookDetail() {
 
       {/* Secondary purchase path: every book page links to the consolidated directory alongside its own retailer buttons above */}
       <section className="bg-(--book-bg) px-6 py-12 text-center">
-        <p className="font-display text-xl mb-5" style={{ color: 'var(--book-text)' }}>Ready to read?</p>
-        <WhereToBuyButton source={`book-detail:${book.slug}`} />
+        <p className="font-display text-xl mb-5" style={{ color: 'var(--book-text)' }}>{status.isPublished ? 'Find a retailer for this edition' : 'Publication and purchase details'}</p>
+        <WhereToBuyButton source={`book-detail:${book.slug}`} bookSlug={book.slug} />
       </section>
 
       {/* Lalita Sahasranama only: सरल अर्थ / भावार्थ / दैनिक जीवन में प्रयोग / किन पाठकों के लिए उपयोगी */}

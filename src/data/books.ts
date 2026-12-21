@@ -1,4 +1,5 @@
 import { getBookStatus, getVerifiedPreorderOptions, isRealRetailerUrl } from '../lib/releaseStatus';
+import { uniquePurchaseLinks } from '../lib/purchaseLinks';
 
 export type Genre = 'Fiction' | 'Memoir' | 'Devotional';
 export type Language = 'English' | 'Hindi';
@@ -120,15 +121,15 @@ const isAmazonEntry = (link: { label: string }) => link.label.trim().toLowerCase
  * same URL as a dedicated field, or on a marketplace that already has one. */
 export function getAmazonLinks(book: Pick<Book, 'buyLinks' | 'amazonInUrl' | 'amazonUsUrl'>): BuyOption[] {
   const links: BuyOption[] = [];
-  if (book.amazonInUrl) links.push({ label: 'Amazon-IN', href: book.amazonInUrl });
-  if (book.amazonUsUrl) links.push({ label: 'Amazon-US', href: book.amazonUsUrl });
+  if (isRealHref(book.amazonInUrl)) links.push({ label: 'Amazon-IN', href: book.amazonInUrl });
+  if (isRealHref(book.amazonUsUrl)) links.push({ label: 'Amazon-US', href: book.amazonUsUrl });
   for (const link of book.buyLinks) {
     if (!isAmazonEntry(link) || !isRealHref(link.href)) continue;
     const label = marketplaceLabel(link.label, link.href);
     if (links.some((l) => l.href === link.href || l.label === label)) continue;
     links.push({ label, href: link.href });
   }
-  return links;
+  return uniquePurchaseLinks(links);
 }
 
 /** The link a reader should use to leave a review: an Amazon listing if there
@@ -154,20 +155,20 @@ export function getBuyOptions(book: Pick<Book, 'buyLinks' | 'kindleUrl' | 'paper
     if (link.label === 'Kindle' || isAmazonEntry(link)) continue;
     if (isRealHref(link.href)) options.push({ ...link, label: marketplaceLabel(link.label, link.href) });
   }
-  const kindleHref = book.kindleUrl || book.buyLinks.find((l) => l.label === 'Kindle' && l.href !== '#')?.href;
+  const kindleHref = isRealHref(book.kindleUrl) ? book.kindleUrl : book.buyLinks.find((l) => l.label === 'Kindle' && isRealHref(l.href))?.href;
   if (kindleHref) options.push({ label: 'Kindle', href: kindleHref });
   if (book.paperbackUrl) options.push({ label: 'Paperback', href: book.paperbackUrl });
   if (book.shopifyUrl) options.push({ label: 'Shopify', href: book.shopifyUrl });
   if (book.shopeeUrl) options.push({ label: 'Shopee', href: book.shopeeUrl });
   if (book.lazadaUrl) options.push({ label: 'Lazada', href: book.lazadaUrl });
-  return options.filter(option => isRealRetailerUrl(option.href));
+  return uniquePurchaseLinks(options);
 }
 
 /** Only date-confirmed publications or explicitly verified pre-orders get purchase CTAs. */
 export function getPurchaseOptions(book: Book): BuyOption[] {
   const status = getBookStatus(book);
   if (status.isPublished) return getBuyOptions(book);
-  if (status.isPreorder) return getVerifiedPreorderOptions(book).map(link => ({ label: 'Pre-order on ' + link.label, href: link.href }));
+  if (status.isPreorder) return uniquePurchaseLinks(getVerifiedPreorderOptions(book).map(link => ({ label: 'Pre-order on ' + link.label, href: link.href })));
   return [];
 }
 
@@ -182,6 +183,6 @@ const TRANSLATION_PAIRS: Record<string, string> = {
 };
 
 export function getTranslationEdition(book: Pick<Book, 'slug'>, books: Book[]): Book | undefined {
-  const siblingSlug = TRANSLATION_PAIRS[book.slug];
+  const siblingSlug = TRANSLATION_PAIRS[book.slug] ?? Object.entries(TRANSLATION_PAIRS).find(([, hindi]) => hindi === book.slug)?.[0];
   return siblingSlug ? books.find((b) => b.slug === siblingSlug) : undefined;
 }

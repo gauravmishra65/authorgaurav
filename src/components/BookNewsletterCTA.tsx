@@ -45,8 +45,8 @@ export default function BookNewsletterCTA({ book }: BookNewsletterCTAProps) {
   if (book.language === 'Hindi') {
     return (
       <EmailStrip
-        heading={`${book.title} और आध्यात्मिक पुस्तकों की जानकारी पाएं`}
-        subheading="नई पुस्तकों, भक्ति-लेखन और दैनिक जीवन से जुड़े विचारों की मासिक जानकारी। कभी भी अनसब्सक्राइब करें।"
+        heading={book.genre === 'Devotional' ? 'आध्यात्मिक पुस्तकों में रुचि है?' : book.categories?.includes('Thriller') ? 'रहस्य और रोमांच की कहानियाँ पसंद हैं?' : 'नई कहानियों से जुड़े रहना चाहते हैं?'}
+        subheading={book.genre === 'Devotional' ? 'नई आध्यात्मिक पुस्तकों, पठन और चिंतन से जुड़े विचारों की जानकारी पाएं। कभी भी अनसब्सक्राइब करें।' : 'नई पुस्तकों, उनके पीछे की कहानियों और पठन से जुड़े विचारों की जानकारी पाएं। कभी भी अनसब्सक्राइब करें।'}
       />
     );
   }

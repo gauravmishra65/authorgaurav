@@ -1,4 +1,5 @@
 import { trackEvent } from '../lib/analytics';
+import { isRealRetailerUrl } from '../lib/releaseStatus';
 
 interface RetailerButtonProps {
   label: string;
@@ -16,6 +17,7 @@ interface RetailerButtonProps {
  * BookDetail, Books, BookCarousel, and Home. Also the single place that
  * fires retailer_click/amazon_click for every buy button site-wide. */
 export default function RetailerButton({ label, href, variant = 'solid', className = '', bookTitle }: RetailerButtonProps) {
+  if (!isRealRetailerUrl(href)) return null;
   const classes = variant === 'solid'
     ? `btn-caps btn-gold rounded-xs px-5 py-2.5 text-2xs ${className}`
     : `label-caps text-2xs text-gold-text border border-gold/30 rounded-full px-2.5 py-1 hover:bg-gold hover:text-ink transition-colors ${className}`;

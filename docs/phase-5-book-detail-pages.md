@@ -1,5 +1,8 @@
 # Phase 5: Standardize Every Book Detail Page
 
+> Historical report using the earlier phase numbering. The current six-phase programme covers these areas in [Phase 03 — Reader discovery and book conversion](phase-03-reader-discovery-report.md). Use that report for the current implementation and validation.
+
+
 Audited `BookDetail.tsx`'s real structure against the brief's 12-section sequence before changing anything. Result: 9 of 12 sections already existed and already matched the sequence closely; one (Related Journal Articles) was genuinely missing and buildable from real data; two (Reader Circle CTA copy) needed real wording changes the brief explicitly supplied.
 
 ## Sequence check against what's actually on the page today

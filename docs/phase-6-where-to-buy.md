@@ -1,5 +1,8 @@
 # Phase 6: Fix Where to Buy
 
+> Historical report using the earlier phase numbering. The current six-phase programme covers these areas in [Phase 03 — Reader discovery and book conversion](phase-03-reader-discovery-report.md). Use that report for the current implementation and validation.
+
+
 Audited the brief's requests against `/where-to-buy`'s real code and live Supabase data before changing anything. One request was a genuine bug (fixed), several were real copy/UX gaps (built), and two — the "Format" and "Country" grouping — turned out to depend on data that doesn't exist yet, so they're documented as gaps rather than faked.
 
 ## Fixed: duplicate bookstore listings

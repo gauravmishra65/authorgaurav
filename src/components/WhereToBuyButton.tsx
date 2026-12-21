@@ -5,6 +5,7 @@ import { trackEvent } from '../lib/analytics';
 interface WhereToBuyButtonProps {
   /** Which page/section this instance renders on, for analytics (e.g. 'home', 'books', 'book-detail:the-shadow-code'). */
   source: string;
+  bookSlug?: string;
   /** Small line shown under the button, e.g. "Online & selected bookstores". */
   subtext?: string;
   className?: string;
@@ -15,11 +16,11 @@ interface WhereToBuyButtonProps {
  * (see .btn-where-to-buy in index.css) regardless of section background, so
  * it reads the same everywhere it appears, alongside each page's existing
  * purchase buttons rather than replacing them. */
-export default function WhereToBuyButton({ source, subtext, className = '' }: WhereToBuyButtonProps) {
+export default function WhereToBuyButton({ source, bookSlug, subtext, className = '' }: WhereToBuyButtonProps) {
   return (
     <div className={`inline-flex flex-col items-center ${className}`}>
       <Link
-        to="/where-to-buy/"
+        to={bookSlug ? `/where-to-buy/?book=${encodeURIComponent(bookSlug)}` : '/where-to-buy/'}
         onClick={() => trackEvent('where_to_buy_click', { source })}
         aria-label="Where to buy Gaurav Mishra's books online and in bookstores"
         className="btn-caps btn-where-to-buy group inline-flex items-center gap-2 rounded-lg px-8 py-4 text-sm"

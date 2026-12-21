@@ -1,5 +1,8 @@
 # Phase 3 & 4: Start Here Rebuild and Books Page / Purchase Journey
 
+> Historical report using the earlier phase numbering. The current six-phase programme covers these areas in [Phase 03 — Reader discovery and book conversion](phase-03-reader-discovery-report.md). Use that report for the current implementation and validation.
+
+
 ## Phase 3: Start Here, rebuilt around reader mood
 
 Replaced the old "Three genres, one writer" framing (genuinely inaccurate once a fourth, non-genre mood — reflective/memoir reading — had a real book to point to) with four reader-mood paths, each pairing a real question, a real book, and a specific CTA rather than a generic "Read More":

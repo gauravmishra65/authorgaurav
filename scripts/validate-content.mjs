@@ -159,7 +159,7 @@ async function main() {
         // does not block a deploy. Any other repeat is still a failure.
         const paperbackOnAmazon = labels.length === 2 && labels.includes('Paperback') && labels.some((l) => l === 'Amazon-IN' || l === 'Amazon-US');
         if (paperbackOnAmazon) {
-          addIssue(issues, 'warn', book.slug, 'paperback-same-as-amazon', `the Paperback and ${labels.find((l) => l !== 'Paperback')} buttons use the same URL (${href}) - both are shown; clear one if that is not intended`);
+          addIssue(issues, 'warn', book.slug, 'paperback-same-as-amazon', `the Paperback and ${labels.find((l) => l !== 'Paperback')} fields store the same URL (${href}) - duplicate destinations are consolidated in the interface; confirm that the format metadata is correct`);
           continue;
         }
         addIssue(issues, 'fail', book.slug, 'duplicate-retailer-url', `the same URL (${href}) is used for ${labels.length} retailer entries (${labels.join(', ')}) — confirm these are meant to be separate retailers`);

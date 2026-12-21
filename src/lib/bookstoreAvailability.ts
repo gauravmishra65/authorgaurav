@@ -36,7 +36,7 @@ export function buildBookstoreAvailabilityText(bookTitle: string, photos: Reader
   const joined = clauses.length > 1
     ? `${clauses.slice(0, -1).join('; ')}; and ${clauses[clauses.length - 1]}`
     : clauses[0];
-  return `${bookTitle} is now stocked at bookstores across India, including ${joined}, alongside the online retailers above.`;
+  return `${bookTitle} has been photographed at ${joined}. Bookstore stock can change; please contact the store before visiting.`;
 }
 
 export interface BookstoreCityGroup {

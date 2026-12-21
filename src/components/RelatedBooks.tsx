@@ -2,6 +2,7 @@ import type { Book } from '../data/books';
 import BookCover from './BookCover';
 import { Link } from 'react-router-dom';
 import { trackEvent } from '../lib/analytics';
+import { getBookBadge, getBookStatus, sortBooksByReleaseDate } from '../lib/releaseStatus';
 
 interface RelatedBooksProps {
   book: Book;
@@ -12,7 +13,7 @@ interface RelatedBooksProps {
 /** Up to `limit` other books sharing a category (Thriller/Romance/etc.) or,
  * failing that, the same broad genre — never the book itself. */
 export default function RelatedBooks({ book, allBooks, limit = 3 }: RelatedBooksProps) {
-  const others = allBooks.filter((b) => b.id !== book.id);
+  const others = sortBooksByReleaseDate(allBooks.filter((b) => b.id !== book.id)).sort((a, b) => Number(getBookStatus(b).isPublished) - Number(getBookStatus(a).isPublished));
 
   const byCategory = book.categories?.length
     ? others.filter((b) => b.categories?.some((c) => book.categories!.includes(c)))
@@ -33,6 +34,7 @@ export default function RelatedBooks({ book, allBooks, limit = 3 }: RelatedBooks
         >
           <BookCover {...b} size="md" />
           <p className="font-display text-sm text-ink group-hover:text-gold-text transition-colors">{b.title}</p>
+          <p className="text-sm text-muted">{b.language}{getBookBadge(b) ? ` · ${getBookBadge(b)}` : ''}</p>
         </Link>
       ))}
     </div>

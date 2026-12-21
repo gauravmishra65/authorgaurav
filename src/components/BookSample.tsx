@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react';
 import SecondaryButton from './SecondaryButton';
 import { trackEvent } from '../lib/analytics';
+import { isRealRetailerUrl } from '../lib/releaseStatus';
 
 interface BookSampleProps {
   sampleUrl?: string;
@@ -12,7 +13,7 @@ interface BookSampleProps {
 
 /** "Read a Sample" — only renders when a real sample link exists. */
 export default function BookSample({ sampleUrl, book, className = '' }: BookSampleProps) {
-  if (!sampleUrl) return null;
+  if (!isRealRetailerUrl(sampleUrl)) return null;
   return (
     <SecondaryButton href={sampleUrl} external className={className} onClick={() => trackEvent('sample_download', { book })}>
       <BookOpen size={16} /> Read a Sample

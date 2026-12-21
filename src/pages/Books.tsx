@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { getBookStatus } from '../lib/releaseStatus';
@@ -8,53 +8,40 @@ import BookFilters from '../components/BookFilters';
 import BookGrid from '../components/BookGrid';
 import EmailStrip from '../components/EmailStrip';
 import WhereToBuyButton from '../components/WhereToBuyButton';
-import { fetchBooks, fetchBookCategories } from '../lib/queries';
+import { fetchBooks } from '../lib/queries';
+import { readerGroups, resolveReaderGroup, matchesReaderGroup } from '../lib/readerDiscovery';
 import { useSupabaseData } from '../lib/useSupabaseData';
 
 export default function Books() {
   const { data: books, loading, error } = useSupabaseData(fetchBooks, []);
-  const { data: categories } = useSupabaseData(fetchBookCategories, []);
-  const [searchParams] = useSearchParams();
-  const categoryParam = searchParams.get('category');
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState(categoryParam ?? 'All');
-
-  // Clicking a different Nav "Books" dropdown link (e.g. /books?category=Romance
-  // after already being on /books?category=Thriller) changes the URL but
-  // doesn't remount this component, so the useState initializer above only
-  // ever runs once — without this, the filter stays stuck on whichever
-  // category was selected first. Re-sync during render (React's recommended
-  // way to adjust state from a changed prop) whenever the URL's own category
-  // actually changes, rather than a useEffect + setState.
-  const [prevCategoryParam, setPrevCategoryParam] = useState(categoryParam);
-  if (categoryParam !== prevCategoryParam) {
-    setPrevCategoryParam(categoryParam);
-    setCategory(categoryParam ?? 'All');
-  }
-  // Now a real pill toggle (see the Status row below) — still honors the Nav
-  // "Upcoming Books" dropdown link (`/books?status=Upcoming`) on initial load.
-  const [status, setStatus] = useState(searchParams.get('status') === 'Upcoming' ? 'Upcoming' : 'All');
-  const [language, setLanguage] = useState<'All' | 'English' | 'Hindi'>('All');
-
-  const categoryOptions = ['All', ...(categories?.map((c) => c.label) ?? [])];
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = resolveReaderGroup(searchParams.get('category'));
+  const query = searchParams.get('q') ?? '';
+  const status = searchParams.get('status') === 'Upcoming' ? 'Upcoming' : 'All';
+  const language = ['English', 'Hindi'].includes(searchParams.get('language') ?? '') ? searchParams.get('language')! : 'All';
+  const setFilter = (key: string, value: string, replace = false) => {
+    const next = new URLSearchParams(searchParams);
+    if (value && value !== 'All') next.set(key, value); else next.delete(key);
+    if (key === 'category') next.delete('status');
+    setSearchParams(next, { replace });
+  };
 
   const filtered = useMemo(() => {
     if (!books) return [];
-    const tag = category === 'All' ? null : categories?.find((c) => c.label === category)?.tag;
     return books.filter((b) => {
-      if (query && !b.title.toLowerCase().includes(query.toLowerCase())) return false;
-      if (tag && !(b.categories?.includes(tag) ?? b.genre === tag)) return false;
+      if (query.trim() && !b.title.toLowerCase().includes(query.trim().toLowerCase())) return false;
+      if (!matchesReaderGroup(b, category)) return false;
       if (status === 'Upcoming' && !getBookStatus(b).isUpcoming) return false;
       if (language !== 'All' && b.language !== language) return false;
       return true;
     });
-  }, [books, categories, query, category, status, language]);
+  }, [books, query, category, status, language]);
 
   return (
     <>
       <Seo
-        title="Books by Gaurav Mishra: Romance, Thriller, Memoir & Devotional"
-        description="Browse every book by Gaurav Mishra, including Offbeat Love, Shadow Code, A Journey of Grace, and devotional works in Hindi. Buy on Amazon, Flipkart, and Kindle."
+        title="Books by Gaurav Mishra | Fiction, Faith & Life"
+        description="Browse Gaurav Mishra’s books by interest, language or publication status. Find thrillers, love stories, spiritual reading and books about life and growth."
       />
 
       <section className="bg-ink bg-grain text-ivory">
@@ -75,10 +62,13 @@ export default function Books() {
       {books && (
         <section className="mx-auto max-w-6xl px-6 py-16">
           <div className="flex flex-col items-center gap-6 mb-12">
-            <BookSearch value={query} onChange={setQuery} />
-            <BookFilters label="Filter by genre" options={categoryOptions} value={category} onChange={setCategory} />
-            <BookFilters label="Filter by status" options={['All', 'Upcoming'] as const} value={status} onChange={setStatus} />
-            <BookFilters label="Filter by language" options={['All', 'English', 'Hindi'] as const} value={language} onChange={setLanguage} />
+            <BookSearch value={query} onChange={value => setFilter('q', value, true)} />
+            <BookFilters label="Filter by interest" options={readerGroups} value={status === 'Upcoming' && category === 'All' ? 'Upcoming' : category} onChange={value => setFilter('category', value)} />
+            <BookFilters label="Filter by language" options={['All', 'English', 'Hindi'] as const} value={language} onChange={value => setFilter('language', value)} />
+            <div className="text-center text-sm text-muted">
+              <p role="status">{filtered.length} {filtered.length === 1 ? 'book' : 'books'}{status === 'Upcoming' && category !== 'All' ? ' · Upcoming' : ''}</p>
+              {(query || category !== 'All' || language !== 'All' || status !== 'All') && <button type="button" onClick={() => setSearchParams({})} className="text-gold-text underline underline-offset-4 p-2">Clear filters</button>}
+            </div>
           </div>
 
           <BookGrid books={filtered} source="books-grid" showRetailerButtons={false} />
