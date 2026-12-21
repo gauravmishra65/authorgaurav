@@ -1,5 +1,7 @@
 # Phase 01 — Release Status Report
 
+**Latest recheck, 21 December 2026 at approximately 13:48 UTC:** all six missing dates are now recorded in the live Book table. The release validator now reports only the English Zero Account stored-status mismatch. See the [publication recheck](phase-01-publication-recheck.md) for the current dates and results. The original audit below and its rollback backup are retained as historical evidence; its missing-date counts are superseded by this recheck.
+
 Date: 21 December 2026. Website: https://authorgaurav.com/.
 
 **Local implementation and code checks are complete. Phase 01 is not ready for acceptance or deployment:** six Release dates are missing, English Zero Account has a stale stored status, the reviewed database patch remains unapplied, and the existing dependency lockfile has security advisories. No facts were invented. No push, deployment, or live database write occurred. Phase 02 has not begun.
