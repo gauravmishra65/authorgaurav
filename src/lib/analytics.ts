@@ -27,7 +27,8 @@ export type AnalyticsEvent =
   | 'journal_book_click'
   | 'reader_circle_view'
   | 'reader_circle_welcome_click'
-  | 'jyotish_demo_click';
+  | 'jyotish_demo_click'
+  | 'jyotish_play_click';
 
 type AnalyticsProperties = Record<string, string | number | boolean | null | undefined>;
 
