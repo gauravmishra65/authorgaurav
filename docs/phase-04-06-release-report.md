@@ -21,7 +21,7 @@ This confirms the delivery setup is missing; it does **not** confirm that an ema
 - [Writing a Financial Thriller Without Losing the Human Story](journal-drafts/financial-thriller-human-story.md)
 - [What Makes a Friendship Last When Life Gets Busy?](journal-drafts/friendship-when-life-gets-busy.md)
 
-Both were opened for the owner's review. They remain unpublished, without fabricated publication dates. The newsletter draft remains unsent.
+Both were opened for the owner's review, revised for plain language, and subsequently approved for publication on 22 December 2026. Their publication is recorded separately in the [Journal publication report](journal-publication-2026-12-22.md). The newsletter draft remains unsent.
 
 ## Search-console cleanup
 
@@ -50,4 +50,4 @@ IndexNow received Reader Circle, Media, Readers, Journal, Zero Account English, 
 
 Live browser and raw-HTML evidence are in the adjacent output directory: [journey results](../../phase-04-06-evidence/live/check-results.json), [static release check](../../phase-04-06-evidence/live/static-release-check.json). The raw-HTML check at 12:49:20 UTC confirms the corrected date is present before JavaScript executes. An initial quick regex did not match the title element's markup; a DOM-based check verified the title and structured Book object successfully.
 
-Website release work is complete. Email service connection, real message receipt/unsubscribe verification, Journal publication approval, and mistaken-sitemap cleanup approval remain separate pending items. No newsletter or advertising campaign was sent or activated.
+Website release work is complete. Email service connection, real message receipt/unsubscribe verification, and mistaken-sitemap cleanup approval remain separate pending items. The two Journal articles were subsequently approved and published. No newsletter or advertising campaign was sent or activated.

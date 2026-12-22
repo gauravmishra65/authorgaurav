@@ -12,7 +12,7 @@
 
 Campaign labels survive navigation in the current browser tab. The event logger retains only approved-format UTM labels and the referring origin, excluding click IDs and full referring URLs. Retailer events include the book, retailer and destination hostname. Goodreads reviews no longer produce purchase-intent events. A retailer click is not a sale; a saved signup is not proof of email delivery. Optional analytics-provider errors cannot interrupt a reader's action.
 
-Two original evergreen articles, a site update and a newsletter are ready for author review. They remain unpublished: see the [publication queue](journal-publication-queue-2027.md), [financial-thriller draft](journal-drafts/financial-thriller-human-story.md) and [friendship draft](journal-drafts/friendship-when-life-gets-busy.md). No ads, spending, newsletter sends or publication automation were activated.
+The two evergreen articles were revised, then approved and published on 22 December 2026; see the [Journal publication report](journal-publication-2026-12-22.md). The site update and newsletter remain drafts in the [publication queue](journal-publication-queue-2027.md). No ads, spending, newsletter sends or publication automation were activated.
 
 ## Rollback and data
 

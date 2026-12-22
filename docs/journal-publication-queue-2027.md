@@ -2,11 +2,13 @@
 
 Prepared 22 December 2026. Drafts require author review and publication approval. No backdated publication dates, automatic newsletter sends or recurring jobs are configured.
 
+The initial two evergreen articles were approved and published on 22 December 2026: [Writing a Financial Thriller Without Losing the Human Story](https://authorgaurav.com/blog/financial-thriller-human-story/) and [What Makes a Friendship Last When Life Gets Busy?](https://authorgaurav.com/blog/friendship-when-life-gets-busy/). They are no longer queued for January. New January topics remain to be selected; the site-update and newsletter drafts below are still unpublished and unsent.
+
 Each month: two substantial evergreen articles, one factual author/site update and one newsletter. Measure search impressions/clicks, article-to-book clicks and confirmed signup conversions; do not promise rankings or traffic.
 
 | Month | Evergreen article 1 | Evergreen article 2 | Update | Newsletter |
 |---|---|---|---|---|
-| January | Writing a Financial Thriller Without Losing the Human Story (draft ready) | What Makes a Friendship Last When Life Gets Busy? (draft ready) | A simpler way to choose your next book (draft below) | A place to start (draft below) |
+| January | New writing-craft article (topic to confirm) | New relationships article (topic to confirm) | A simpler way to choose your next book (draft below) | A place to start (draft below) |
 | February | Following a clue without losing the reader | Reading across English and Hindi editions | Confirmed book or sample news only | Two reads and one writing note |
 | March | Revising an opening scene around a decision | Approaching devotional reading: questions for a beginner (author/scriptural review required) | Operation Reyes only if Book-table dates and availability remain confirmed | March reading letter |
 | April | What an unsent letter can do in fiction | Writing dialogue when two people avoid the same subject | Confirmed release news only | April reading letter |
@@ -41,4 +43,4 @@ If you have been meaning to try a different part of the catalogue, this is a use
 
 Gaurav
 
-Publishing note: use the email provider's real unsubscribe footer. Do not send this draft until the owner approves it and the provider's subscriber delivery has been verified. The two evergreen drafts can be included in a later letter once their live article URLs exist.
+Publishing note: use the email provider's real unsubscribe footer. Do not send this draft until the owner approves it and the provider's subscriber delivery has been verified. The two evergreen articles published on 22 December 2026 can be included in a later approved letter using their live URLs above.

@@ -32,7 +32,7 @@ Search-engine receipt does not guarantee indexing, rank or timing. Google's curr
 
 Two substantial original drafts are in `docs/journal-drafts/`: financial-thriller-human-story and friendship-when-life-gets-busy. They use existing book destinations and do not invent personal author experiences. `docs/journal-publication-queue-2027.md` contains a January–June queue, a factual site update and a complete newsletter draft. Actual publication dates will be assigned only when published. The cadence is two evergreen articles, one update and one newsletter per month; this is an editorial plan, not an unattended automation.
 
-Author review/publication and real email delivery remain pending. The three existing published Journal rows were backed up and left unchanged. No newsletter was sent and no ads were launched.
+Update, 22 December 2026: after a plain-language revision, the owner approved publication of both articles. See the [Journal publication report](journal-publication-2026-12-22.md). The three previously published Journal rows were backed up and left unchanged. Real email delivery remains pending. No newsletter was sent and no ads were launched.
 
 ## Validation
 
