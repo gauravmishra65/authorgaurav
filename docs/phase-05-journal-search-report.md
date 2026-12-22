@@ -20,7 +20,7 @@ The owner initially believed neither console was set up. Inspection found an exi
 | Google URL inspection: /start-here/ | URL is on Google; page indexed; HTTPS |
 | Google recrawl request: /start-here/ | Indexing requested; added to priority crawl queue |
 | Bing property | Accessible for https://authorgaurav.com/ following the owner's sign-in |
-| Bing sitemap submission | Accepted; Processing; no error/warning reported at inspection |
+| Bing sitemap submission | Success on recheck after sign-in, 22 December 2026; 40 URLs discovered; 0 errors and 0 warnings |
 | Bing manual URL submissions | Five accepted: /, /books/, /start-here/, /books/the-shadow-code/, /where-to-buy/ |
 | IndexNow | Deployed key verified; same five already-published changed URLs accepted, HTTP 200 |
 

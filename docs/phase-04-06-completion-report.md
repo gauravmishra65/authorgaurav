@@ -72,7 +72,7 @@ Evidence: [Lighthouse results](../../phase-04-06-evidence/lighthouse/summary.jso
 
 - Google Domain property `authorgaurav.com` was already accessible after the owner's sign-in. The correct sitemap was submitted and shows **Success, 40 discovered pages**.
 - `/start-here/` is indexed and uses HTTPS. A recrawl request was accepted.
-- Bing accepted the sitemap; its last inspected status was **Processing**. Five live URLs were submitted and verified in the submission list: Home, Books, Start Here, Shadow Code and Where to Buy.
+- Bing's sitemap recheck after the owner's sign-in on 22 December 2026 shows **Success: 40 URLs discovered, 0 errors and 0 warnings**. Five live URLs were submitted and verified in the submission list: Home, Books, Start Here, Shadow Code and Where to Buy.
 - IndexNow verified the deployed key and returned HTTP 200 for those same five URLs. Receipt does not guarantee indexing or ranking.
 - A mistaken Google sitemap submission named `sitemap.xmlau` remains separate from the successful sitemap. Removal approval was requested and has not been received; no website pages are affected.
 
