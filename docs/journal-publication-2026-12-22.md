@@ -17,6 +17,18 @@ Code baseline before publication: `51f447b7dc41fda0d907f89672f88900e840cda1`. Pu
 
 ## Validation and deployment
 
-Database readback confirmed exact article-field matches and unchanged earlier posts. Content validation checked 15 books and five articles with zero failures and six existing warnings. The production build passed and prerendered all 42 public routes. Built link validation and search metadata validation each passed across all 42 pages with zero failures and zero warnings. Deployment and live verification results will be recorded below after completion.
+Database readback confirmed exact article-field matches and unchanged earlier posts. Content validation checked 15 books and five articles with zero failures and six existing warnings. The production build passed and prerendered all 42 public routes. Built link validation and search metadata validation each passed across all 42 pages with zero failures and zero warnings.
+
+Publication commit `8f599fe460cacd6c58e979f8e67d54568a70c14a` was pushed to `main` and `phase-04-06-reader-growth` without a force push. [GitHub Pages deployment 156](https://github.com/gauravmishra65/authorgaurav/actions/runs/51063703136) completed successfully. Its clean install, typecheck and lint passed, along with 66 unit tests, 271 browser tests and 15 production-page tests.
+
+After deployment:
+
+- Live SEO validation checked all 42 public pages with zero failures and zero warnings.
+- Both new URLs returned HTTP 200 with their complete article bodies in the initial HTML. Their canonical URLs, BlogPosting metadata, actual publication timestamps and indexable robots settings were verified.
+- Eight targeted checks passed: two raw-HTML checks and Journal/article checks at 390- and 1440-pixel widths. The rendered paragraphs match the approved articles, internal links work, there is one main heading per article, and no page errors or horizontal overflow were found.
+- Mobile and desktop screenshots were captured after fonts loaded and scroll-triggered content appeared. The article layout and related-book links were inspected.
+- IndexNow accepted the Journal index and both new article URLs with HTTP 200. This is a submission receipt, not proof of indexing.
+
+Local verification evidence is in ignored `reports/journal-publication-built.json`, `reports/journal-publication-live.json` and `reports/journal-*.png`; the check script is in the workspace's `work/journal-publication-check.mjs`.
 
 The newsletter and site-update drafts remain unsent and unpublished. Publication does not claim search-engine indexing or ranking.
