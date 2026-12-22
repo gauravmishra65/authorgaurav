@@ -110,14 +110,18 @@ jsonb, `path`, `referrer`, `created_at`). Public `insert`, admin-only
 happens to already be loaded — so adding a real analytics script later
 requires zero call-site changes.
 
-### Why no consent banner
+### Campaign attribution (Phase 06)
 
-No cookies are set, no cross-site identifiers exist, nothing is sold or
-shared with ad networks — so there is nothing that legally requires a
-consent banner under GDPR/similar frameworks for this specific setup. If a
-cookie-based tool (e.g. Google Analytics with default settings) is added
-later, that decision needs to be revisited and a consent mechanism added
-before enabling it.
+Allowlisted `utm_source`, `utm_medium`, `utm_campaign` and `utm_content`
+labels persist in this browser tab's session storage. Values accept only
+letters, digits, underscores and hyphens, up to 80 characters. Click IDs,
+email addresses and full URLs are not campaign values. The event's path
+excludes the query string; its referrer contains only the origin.
+
+No Google Ads or Microsoft Ads conversion tag is installed by this phase.
+Adding a provider requires a separate review of its actual data collection,
+configuration and consent requirements before activation. This document
+does not establish a blanket legal exemption for analytics.
 
 ### Event reference
 
@@ -125,13 +129,13 @@ before enabling it.
 |---|---|---|
 | `homepage_cta_click` | Hero/genre-card/final-CTA buttons on Home | `label` |
 | `book_view` | A book detail page mounts | `book` (slug) |
-| `retailer_click` | Any real (non-`#`) buy-link button is clicked | `retailer` (label) |
-| `amazon_click` | Same as above, additionally, when the link's hostname contains `amazon.` | `retailer` |
+| `retailer_click` | A supplied purchase destination is clicked; Goodreads reviews are excluded | `retailer`, `book` (slug), `destination` (hostname) |
+| `amazon_click` | Additional diagnostic event for Amazon buttons; do not double-count with `retailer_click` | `retailer`, `book`, `destination` |
 | `sample_download` | "Read a Sample" clicked on a book page or the Readers page (fires only once a book has a real `sampleUrl` set in /admin) | `book` (slug) |
 | `trailer_play` | "Watch Trailer" clicked (currently never fires — no book has a real trailer yet) | `book` (slug) |
 | `newsletter_signup` | A newsletter subscription is confirmed successful (not duplicate, not error) | `source`, `interest` |
 | `contact_submit` | The contact form is confirmed successfully sent (not honeypot, not error) | `enquiryType` |
-| `media_kit_download` | Author-photo or book-cover download on `/media` | `asset` |
+| `media_kit_download` | Portrait, cover, biography, book information or announcement download on `/media` | `asset` |
 | `discussion_guide_download` | Book-club questions file download on `/book-clubs` or `/readers` | `book` |
 | `event_registration_click` | "Register" clicked on an `/events` card | `event` (slug) |
 | `writetogetherhub_click` | Any real outbound link to writetogetherhub.com | `source` (which section/page) |

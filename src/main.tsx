@@ -2,9 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { whenAppReady } from './lib/appReady';
+import { currentCampaign } from './lib/campaign';
 import './fonts.css';
 import './index.css';
 
+currentCampaign();
 const root = document.getElementById('root')!;
 const app = (
   <StrictMode>

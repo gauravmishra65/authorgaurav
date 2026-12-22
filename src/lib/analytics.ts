@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { currentCampaign, referrerOrigin } from './campaign';
 
 /** Flat, present-tense naming convention: noun_verb. Every event tracked on
  * the site is listed here — see docs/newsletter-and-analytics.md for the
@@ -54,7 +55,7 @@ function sanitize(properties?: AnalyticsProperties): AnalyticsProperties | undef
  * forwards to it — so wiring in Plausible/GA4 later needs zero call-site
  * changes. Never throws; a failure here must never break the UI. */
 export function trackEvent(name: AnalyticsEvent, properties?: AnalyticsProperties): void {
-  const clean = sanitize(properties);
+  const clean = sanitize({ ...currentCampaign(), ...properties });
 
   supabase
     .from('authorgaurav_analytics_events')
@@ -62,16 +63,17 @@ export function trackEvent(name: AnalyticsEvent, properties?: AnalyticsPropertie
       event_name: name,
       properties: clean ?? null,
       path: typeof window !== 'undefined' ? window.location.pathname : null,
-      referrer: typeof document !== 'undefined' ? document.referrer || null : null,
+      referrer: typeof document !== 'undefined' ? referrerOrigin(document.referrer) : null,
     })
     .then(
       () => {},
       () => {},
     );
 
+  if (typeof window === 'undefined') return;
   const plausible = (window as unknown as { plausible?: (event: string, opts?: { props?: AnalyticsProperties }) => void }).plausible;
-  if (typeof plausible === 'function') plausible(name, { props: clean });
+  try { if (typeof plausible === 'function') plausible(name, { props: clean }); } catch { /* Optional providers must not interrupt the reader. */ }
 
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (typeof gtag === 'function') gtag('event', name, clean);
+  try { if (typeof gtag === 'function') gtag('event', name, clean); } catch { /* First-party logging remains independent. */ }
 }

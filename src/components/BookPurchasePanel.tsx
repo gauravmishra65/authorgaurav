@@ -30,7 +30,7 @@ export default function BookPurchasePanel({ book, variant = 'solid', className =
             const details = purchaseDetails(book, opt);
             return <li key={opt.href} className="flex flex-wrap items-center justify-between gap-3 border-b border-current/15 pb-3">
               <span className="text-sm">{details.format}{details.marketplace ? ` · ${details.marketplace} storefront` : ''}</span>
-              <RetailerButton label={opt.label} href={opt.href} variant={variant} className={buttonClassName} bookTitle={book.title} />
+              <RetailerButton label={opt.label} href={opt.href} variant={variant} className={buttonClassName} bookTitle={book.title} bookSlug={book.slug} />
             </li>;
           })}
         </ul>

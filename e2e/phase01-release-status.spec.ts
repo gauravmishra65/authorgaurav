@@ -7,6 +7,20 @@ const rows = JSON.parse(readFileSync(resolve('backups/phase-01-books-before.json
   id: string; slug: string; title: string; release_date: string | null; status: string;
   featured: boolean; tagline: string; seo_title: string | null; buy_links: { label: string; href: string; kind?: string; verifiedAt?: string }[];
 }[];
+// Phase 05 uses concise book/author titles when the original metadata is
+// missing or too long. Keep explicit editorial expectations independent of
+// the production title helper so release-status regressions still surface.
+const revisedTitles: Record<string, string> = {
+  'lalita-sahasranama': 'श्री ललितासहस्रनाम | गौरव मिश्रा',
+  'vishnu-sahasranama': 'श्री विष्णु सहस्रनामः | गौरव मिश्रा',
+  'the-shadow-code': 'Shadow Code | Gaurav Mishra',
+  'interview-guide': 'The Complete Interview Success Guide - 2026 Edition | Gaurav Mishra',
+  'the-zero-account': 'Zero Account | Gaurav Mishra',
+  'journey-of-grace': 'A Journey of Grace | Gaurav Mishra',
+  'nirdosh-gangster': 'निर्दोष गैंगस्टर | गौरव मिश्रा',
+  'operation-reyes': 'Operation Reyes | Gaurav Mishra',
+  'the-letter-they-buried': 'The Letter They Buried | Gaurav Mishra',
+};
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
   await page.route('**/rest/v1/authorgaurav_books?*', route => route.fulfill({ json: rows }));
@@ -32,7 +46,7 @@ for (const width of [390, 1440]) {
         expect(book.name).toBe(row.title);
         expect(book.datePublished).toBe(row.release_date ?? undefined);
         expect(JSON.stringify(book)).not.toContain('InStock');
-        await expect(page).toHaveTitle(row.seo_title || `${row.title} by ${book.author.name}`);
+        await expect(page).toHaveTitle(revisedTitles[row.slug] ?? row.seo_title!);
         await expect(main.locator('a[href="#"],a[href=""]')).toHaveCount(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         if (row.slug === 'zero-account-hindi') {

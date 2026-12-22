@@ -1,4 +1,4 @@
-import { getBookBadge } from '../lib/releaseStatus';
+import { getBookBadge, isRealRetailerUrl } from '../lib/releaseStatus';
 import { Link } from 'react-router-dom';
 import { getPurchaseOptions, type Book } from '../data/books';
 import BookCover from './BookCover';
@@ -49,13 +49,13 @@ export default function BookCard({ book, source, showRetailerButtons, showSalesB
         {book.title}
       </Link>
       <p className="text-sm text-muted leading-relaxed line-clamp-2">{book.tagline}</p>
-      {showRetailerButtons && (buyOptions.length > 0 || book.goodreadsUrl) && (
+      {showRetailerButtons && (buyOptions.length > 0 || isRealRetailerUrl(book.goodreadsUrl)) && (
         <div className="flex flex-wrap justify-center gap-1.5">
           {buyOptions.map((opt) => (
-            <RetailerButton key={opt.label} label={opt.label} href={opt.href} variant="outline" bookTitle={book.title} />
+            <RetailerButton key={opt.label} label={opt.label} href={opt.href} variant="outline" bookTitle={book.title} bookSlug={book.slug} />
           ))}
-          {book.goodreadsUrl && (
-            <RetailerButton label="Goodreads" href={book.goodreadsUrl} variant="outline" bookTitle={book.title} />
+          {isRealRetailerUrl(book.goodreadsUrl) && (
+            <a href={book.goodreadsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-gold-text underline underline-offset-4 py-3" aria-label={`Read reviews of ${book.title} on Goodreads`}>Read reviews on Goodreads</a>
           )}
         </div>
       )}

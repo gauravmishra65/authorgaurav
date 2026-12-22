@@ -46,12 +46,12 @@ export default function PrivacyPolicy() {
 
       <h2 className="font-display text-xl text-ink">Analytics</h2>
       <p>
-        This site logs a small set of anonymous usage events (for example, a book page being viewed or a purchase
-        link being clicked) to understand what readers find useful. This logging does not use cookies, does not
-        collect your name, email address, or the content of anything you type, and is not shared with advertisers or
-        used for cross-site tracking. Because no cookies are set and no personal data is collected, no cookie-consent
-        banner is required for this. This site does not currently use advertising cookies or third-party
-        ad-tracking scripts.
+        This site records events such as book views, retailer clicks and confirmed newsletter signups to
+        understand what readers find useful. These events exclude form names, email addresses and message
+        contents. Campaign labels may be kept in session storage for the current browser tab, so a later
+        click can be associated with the campaign that brought you here. No advertising click IDs or
+        full referring URLs are saved by this event logger. The site does not currently load advertising
+        cookies or third-party advertising tags.
       </p>
       <p>
         The admin login (used only by the site owner) relies on a technical session cookie/local storage entry from
