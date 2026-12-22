@@ -5,6 +5,9 @@ import Divider from '../components/Divider';
 import { getReaderMagnet } from '../data/readerMagnets';
 import { getVerifiedSocialLinks } from '../data/social';
 import { trackEvent } from '../lib/analytics';
+import { fetchBooks } from '../lib/queries';
+import { useSupabaseData } from '../lib/useSupabaseData';
+import { isRealRetailerUrl } from '../lib/releaseStatus';
 
 // Only the two interests with one obvious, unambiguous real book — Spiritual
 // books has two real candidates (Vishnu and Lalita Sahasranama) with no
@@ -16,16 +19,18 @@ import { trackEvent } from '../lib/analytics';
 // link to — confirmed by visiting the site directly. Offbeat Love's own
 // site has a real "Read Chapter 1" page; Shadow Code's site only has a
 // marketing synopsis, no actual book prose, so it has no sampleUrl here.
-const interestToBook: Record<string, { slug: string; title: string; sampleUrl?: string }> = {
-  Thrillers: { slug: 'the-shadow-code', title: 'Shadow Code' },
-  Romance: { slug: 'offbeat-love', title: 'Offbeat Love', sampleUrl: 'https://off-beat-love.com/preview' },
+const interestToBook: Record<string, string> = {
+  Thrillers: 'the-shadow-code',
+  Romance: 'offbeat-love',
 };
 
 export default function ReaderCircleWelcome() {
   const [searchParams] = useSearchParams();
-  const interest = searchParams.get('interest') ?? '';
+  // Accept links produced by the old redirect, which appended '/' to the interest.
+  const interest = (searchParams.get('interest') ?? '').replace(/\/$/, '');
+  const { data: books } = useSupabaseData(fetchBooks, []);
   const magnet = getReaderMagnet(interest);
-  const relevantBook = interestToBook[interest];
+  const relevantBook = books?.find(book => book.slug === interestToBook[interest]);
   const socialLink = getVerifiedSocialLinks()[0];
 
   return (
@@ -42,7 +47,7 @@ export default function ReaderCircleWelcome() {
           <p className="eyebrow text-gold-lt mb-4">Welcome</p>
           <h1 className="font-display text-4xl md:text-5xl mb-4">You're In the Reader Circle</h1>
           <p className="text-ivory/75 max-w-xl mx-auto leading-relaxed">
-            You are now part of the Reader Circle. New-book news and occasional reading notes will arrive by email — no noise, unsubscribe anytime.
+            Thank you for joining the Reader Circle. Explore a book, read the Journal, or choose an available resource below.
           </p>
         </div>
       </section>
@@ -55,7 +60,7 @@ export default function ReaderCircleWelcome() {
             <p className="label-caps text-gold-text text-2xs mb-2">While You Wait</p>
             <h2 className="font-display text-xl text-ink mb-3">Explore {relevantBook.title}</h2>
             <div className="flex flex-wrap justify-center gap-3">
-              {relevantBook.sampleUrl && (
+              {isRealRetailerUrl(relevantBook.sampleUrl) && (
                 <a
                   href={relevantBook.sampleUrl}
                   target="_blank"

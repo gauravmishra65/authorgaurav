@@ -41,8 +41,9 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email || !consent) return;
-    if (!EMAIL_RE.test(email)) {
+    if (status === 'loading' || !consent) return;
+    const normalizedEmail = email.trim();
+    if (!EMAIL_RE.test(normalizedEmail)) {
       setEmailError('Please enter a valid email address.');
       return;
     }
@@ -56,7 +57,7 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
         headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
         body: JSON.stringify({
           name: name || undefined,
-          email,
+          email: normalizedEmail,
           source,
           interest: genrePreference || undefined,
           consent,
@@ -83,6 +84,13 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
         return;
       }
 
+      // A successful HTTP response alone does not confirm a saved subscription.
+      if (body?.status !== 'subscribed' && body?.status !== 'success') {
+        setErrorMessage('We could not confirm your signup. Please try again.');
+        setStatus('error');
+        return;
+      }
+
       trackEvent('newsletter_signup', { source, interest: genrePreference || undefined });
       setStatus('success');
       onSuccess?.(genrePreference);
@@ -94,11 +102,11 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
 
   if (status === 'duplicate') {
     return layout === 'compact' ? (
-      <p className={`text-sm text-gold-lt ${className}`}>You're already on the list. Thank you!</p>
+      <p role="status" className={`text-sm text-gold-lt ${className}`}>You're already on the list. Thank you!</p>
     ) : (
-      <div className={`mx-auto max-w-md rounded-md border border-gold/40 bg-cream/80 px-6 py-6 text-ink ${className}`}>
+      <div role="status" className={`mx-auto max-w-md rounded-md border border-gold/40 bg-cream/80 px-6 py-6 text-ink ${className}`}>
         <p className="font-display text-lg">You're already on the list</p>
-        <p className="text-sm text-muted mt-1">Thanks for your enthusiasm. No need to sign up twice.</p>
+        <p className="text-sm text-muted mt-1">This email address is already registered with the Reader Circle.</p>
       </div>
     );
   }
@@ -106,11 +114,11 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
   if (status === 'success') {
     const magnet = getReaderMagnet(genrePreference);
     return layout === 'compact' ? (
-      <p className={`text-sm text-gold-lt ${className}`}>Thank you, you're subscribed.</p>
+      <p role="status" className={`text-sm text-gold-lt ${className}`}>Thank you. Your signup has been saved.</p>
     ) : (
-      <div className={`mx-auto max-w-md rounded-md border border-gold/40 bg-cream/80 px-6 py-6 text-ink ${className}`}>
+      <div role="status" className={`mx-auto max-w-md rounded-md border border-gold/40 bg-cream/80 px-6 py-6 text-ink ${className}`}>
         <p className="font-display text-lg">You're on the list.</p>
-        <p className="text-sm text-muted mt-1">Welcome to the Reader Circle. New-book news and occasional reading notes will arrive by email.</p>
+        <p className="text-sm text-muted mt-1">Your signup has been saved. Thank you for joining the Reader Circle.</p>
         {magnet?.fileUrl && (
           <a
             href={magnet.fileUrl}

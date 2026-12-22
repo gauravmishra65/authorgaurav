@@ -8,6 +8,7 @@ import EmailStrip from '../components/EmailStrip';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
 import { getReviewLink } from '../data/books';
+import { isRealRetailerUrl } from '../lib/releaseStatus';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { trackEvent } from '../lib/analytics';
@@ -45,7 +46,7 @@ export default function Readers() {
                 <p className="font-display text-lg text-ink mb-2">{b.title}</p>
                 <p className="flex-1 text-sm text-muted leading-relaxed line-clamp-5 mb-4">{b.synopsis}</p>
                 <div className="flex flex-col items-center gap-2">
-                  {b.sampleUrl && (
+                  {isRealRetailerUrl(b.sampleUrl) && (
                     <SecondaryButton href={b.sampleUrl} external size="sm" onClick={() => trackEvent('sample_download', { book: b.slug })}>
                       <Download size={16} /> Read a Sample
                     </SecondaryButton>

@@ -8,10 +8,12 @@ import ReleaseDetails from '../components/ReleaseDetails';
 import BookCover from '../components/BookCover';
 import LanguageBadge from '../components/LanguageBadge';
 import FormatBadge from '../components/FormatBadge';
+import MediaTextDownload from '../components/MediaTextDownload';
+import { getPurchaseOptions } from '../data/books';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { trackEvent } from '../lib/analytics';
-import { getLatestPublishedBook, getBookAvailabilityLabel } from '../lib/releaseStatus';
+import { getLatestPublishedBook, getBookAvailabilityLabel, getBookStatus } from '../lib/releaseStatus';
 import { AUTHOR_SHORT_BIO as shortBio, AUTHOR_MEDIUM_BIO as mediumBio, AUTHOR_LONG_BIO as longBio } from '../data/author';
 
 const interviewTopics = [
@@ -29,14 +31,18 @@ const pressReleases = [
   {
     slug: 'the-shadow-code',
     heading: 'Shadow Code Now Available',
-    body: "Gaurav Mishra's financial thriller Shadow Code is now available to readers in selected paperback and digital editions. The novel explores the intersection of money, technology and crime through a contemporary suspense story.",
+    body: "Gaurav Mishra's financial thriller Shadow Code is available through the retailers listed on its book page. The novel explores the intersection of money, technology and crime through a contemporary suspense story.",
   },
 ];
 
 export default function Media() {
-  const { data: books } = useSupabaseData(fetchBooks, []);
+  const { data: books, error } = useSupabaseData(fetchBooks, []);
   const currentRelease = books ? getLatestPublishedBook(books) : undefined;
   const covers = books?.filter((b) => b.imageSrc) ?? [];
+  const availableReleases = pressReleases.filter(release => {
+    const book = books?.find(item => item.slug === release.slug);
+    return book && getBookStatus(book).isPublished && getPurchaseOptions(book).length > 0;
+  });
 
   return (
     <>
@@ -63,14 +69,17 @@ export default function Media() {
           <div>
             <p className="label-caps text-gold-text mb-2">Short (1–2 sentences)</p>
             <p className="text-text/85 leading-relaxed">{shortBio}</p>
+            <MediaTextDownload text={shortBio} filename="gaurav-mishra-short-bio.txt" label="Download short biography" />
           </div>
           <div>
             <p className="label-caps text-gold-text mb-2">Medium (1 paragraph)</p>
             <p className="text-text/85 leading-relaxed">{mediumBio}</p>
+            <MediaTextDownload text={mediumBio} filename="gaurav-mishra-medium-bio.txt" label="Download medium biography" />
           </div>
           <div>
             <p className="label-caps text-gold-text mb-2">Long</p>
             <p className="text-text/85 leading-relaxed whitespace-pre-line">{longBio}</p>
+            <MediaTextDownload text={longBio} filename="gaurav-mishra-long-bio.txt" label="Download long biography" />
           </div>
         </div>
       </Section>
@@ -90,17 +99,15 @@ export default function Media() {
             >
               <Download size={16} /> Download Photo
             </a>
-            {/* TODO_CONTENT: only a web-resolution (960×1440) author photo
-             * exists today — no higher-resolution source is available to
-             * offer a genuine "Print Resolution" download yet. */}
+            <p className="mt-4 text-sm text-muted">960 × 1440 pixels. For print requirements or image credits, please use the media enquiry form.</p>
           </div>
           <div className="rounded-md border border-gold/20 bg-ivory p-6">
             <p className="font-display text-ink mb-3 text-center">Book Covers</p>
             <ul className="space-y-2.5 text-sm">
               {covers.map((b) => (
                 <li key={b.id} className="flex items-center justify-between gap-3">
-                  <span className="text-muted">{b.title}</span>
-                  <a href={b.imageSrc} download onClick={() => trackEvent('media_kit_download', { asset: b.slug })} className="label-caps text-2xs text-gold-text hover:text-ink transition-colors inline-flex items-center gap-1 shrink-0">
+                  <span className="text-muted">{b.title} <span className="block text-2xs">{b.language}</span></span>
+                  <a href={b.imageSrc} download={`${b.slug}-book-cover.${b.imageSrc?.split('.').pop()}`} aria-label={`Download ${b.title} cover (${b.language})`} onClick={() => trackEvent('media_kit_download', { asset: b.slug })} className="label-caps text-2xs text-gold-text hover:text-ink transition-colors inline-flex min-h-11 items-center gap-1 shrink-0">
                     <Download size={16} /> Download
                   </a>
                 </li>
@@ -109,6 +116,8 @@ export default function Media() {
           </div>
         </div>
       </Section>
+
+      {error && <p role="status" className="mx-auto max-w-2xl px-6 py-6 text-muted">Book information is temporarily unavailable. The biographies, portrait and media contact remain available.</p>}
 
       {currentRelease && (
         <section className="bg-ink bg-grain text-ivory">
@@ -128,6 +137,13 @@ export default function Media() {
               </div>
             </div>
             <ReleaseDetails book={currentRelease} />
+            <div className="mt-6 rounded-md bg-ivory px-5 py-3">
+              <MediaTextDownload
+                filename={`${currentRelease.slug}-book-information.txt`}
+                label="Download book information"
+                text={[currentRelease.title, `By ${currentRelease.author}`, `Language: ${currentRelease.language}`, `Genre: ${currentRelease.genre}`, `Release date: ${currentRelease.releaseDate}`, `Status: ${getBookAvailabilityLabel(currentRelease)}`, '', currentRelease.synopsis, '', `https://authorgaurav.com/books/${currentRelease.slug}/`].join('\n')}
+              />
+            </div>
           </div>
         </section>
       )}
@@ -144,13 +160,14 @@ export default function Media() {
       </Section>
 
       <Section>
-        <SectionHeading eyebrow="Coverage" title="Press Releases" />
-        {pressReleases.length > 0 ? (
+        <SectionHeading eyebrow="Author Announcements" title="Press Releases" />
+        {availableReleases.length > 0 ? (
           <div className="max-w-2xl mx-auto space-y-8">
-            {pressReleases.map((release) => (
+            {availableReleases.map((release) => (
               <article key={release.slug} className="rounded-md border border-gold/20 bg-ivory p-6">
                 <h3 className="font-display text-xl text-ink mb-3">{release.heading}</h3>
                 <p className="text-text/85 leading-relaxed">{release.body}</p>
+                <MediaTextDownload text={`${release.heading}\n\n${release.body}\n\nBook information: https://authorgaurav.com/books/${release.slug}/\nMedia enquiries: https://authorgaurav.com/contact/?type=media`} filename={`${release.slug}-press-release.txt`} label="Download press release" />
               </article>
             ))}
           </div>
