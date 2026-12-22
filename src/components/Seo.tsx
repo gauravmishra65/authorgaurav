@@ -15,6 +15,8 @@ interface SeoProps {
    * pages. Updates <html lang>, which also drives the Devanagari font rules
    * in index.css. Defaults to "en". */
   lang?: 'en' | 'hi';
+  noIndex?: boolean;
+  type?: 'website' | 'article';
 }
 
 const DEFAULT_IMAGE = '/images/author/GM-Photo.jpg';
@@ -49,22 +51,23 @@ function setCanonical(href: string) {
   el.setAttribute('href', href);
 }
 
-export default function Seo({ title, description, path, image, jsonLd, lang = 'en' }: SeoProps) {
+export default function Seo({ title, description, path, image, jsonLd, lang = 'en', noIndex = false, type = 'website' }: SeoProps) {
   useEffect(() => {
     document.title = title;
     document.documentElement.lang = lang;
 
     const url = SITE_URL + canonicalPath(path ?? window.location.pathname);
-    const imageUrl = SITE_URL + (image ?? DEFAULT_IMAGE);
+    const imageUrl = new URL(image ?? DEFAULT_IMAGE, SITE_URL).href;
 
     setMetaByName('description', description);
+    setMetaByName('robots', noIndex ? 'noindex, follow' : 'index, follow');
     setCanonical(url);
 
     setMetaByProperty('og:title', title);
     setMetaByProperty('og:description', description);
     setMetaByProperty('og:url', url);
     setMetaByProperty('og:image', imageUrl);
-    setMetaByProperty('og:type', 'website');
+    setMetaByProperty('og:type', type);
 
     setMetaByName('twitter:card', 'summary_large_image');
     setMetaByName('twitter:title', title);
@@ -78,7 +81,7 @@ export default function Seo({ title, description, path, image, jsonLd, lang = 'e
       if (defMeta) setMetaByName('description', defMeta.getAttribute('content') || '');
       document.documentElement.lang = 'en';
     };
-  }, [title, description, path, image, lang]);
+  }, [title, description, path, image, lang, noIndex, type]);
 
   return jsonLd ? <StructuredData data={jsonLd} /> : null;
 }

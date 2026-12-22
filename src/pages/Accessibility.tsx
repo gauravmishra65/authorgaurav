@@ -4,7 +4,7 @@ export default function Accessibility() {
   return (
     <LegalPageLayout
       title="Accessibility Statement"
-      seoDescription="authorgaurav.com's commitment to an accessible reading experience."
+      seoDescription="Read about accessibility on authorgaurav.com, including navigation, reading support, known limitations and how to report an access problem."
       path="/accessibility"
       lastUpdated="24 July 2026"
     >

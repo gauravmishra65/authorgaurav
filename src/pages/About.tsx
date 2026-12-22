@@ -22,7 +22,7 @@ function buildJsonLd() {
       {
         '@type': 'WebPage',
         name: 'About Gaurav Mishra: A Writer Who Refuses to Stay in One Lane',
-        description: "Gaurav Mishra writes across romance, thriller, memoir, and devotion, all united by the belief that a good story can carry a reader anywhere. He's also the founder of WriteTogetherHub.",
+        description: "Meet Gaurav Mishra, author of contemporary fiction, financial thrillers, memoir and spiritual books, and founder of WriteTogetherHub.",
         url: pageUrl,
       },
       buildPersonStructuredData(),
@@ -40,7 +40,7 @@ export default function About() {
     <>
       <Seo
         title="About Gaurav Mishra: A Writer Who Refuses to Stay in One Lane"
-        description="Gaurav Mishra writes across romance, thriller, memoir, and devotion, all united by the belief that a good story can carry a reader anywhere. He's also the founder of WriteTogetherHub."
+        description="Meet Gaurav Mishra, author of contemporary fiction, financial thrillers, memoir and spiritual books, and founder of WriteTogetherHub."
         jsonLd={buildJsonLd()}
       />
 

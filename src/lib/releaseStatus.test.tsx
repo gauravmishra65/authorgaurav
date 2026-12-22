@@ -109,7 +109,7 @@ describe('Rendered release consistency', () => {
   it('preserves editorial SEO and replaces stale availability claims', () => {
     expect(getBookSeoTitle(book({ seoTitle: 'An approved editorial title' }))).toBe('An approved editorial title');
     const item = book({ releaseDate: '2099-01-01', seoTitle: 'One | Now Available', seoDescription: 'Buy this new release now.' });
-    expect(getBookSeoTitle(item)).toBe('One by Author | Coming Soon');
+    expect(getBookSeoTitle(item)).toBe('One | Author | Coming Soon');
     expect(getBookSeoDescription(item)).toBe('Coming Soon. A book.');
   });
   it('corrects the malformed Hindi quotation centrally and preserves unrelated copy', () => {

@@ -20,7 +20,7 @@ export const APP = {
   icon: '/images/apps/gaurav-jyotish/icon-320.webp',
   iconLarge: '/images/apps/gaurav-jyotish/icon-512.png',
   ogImage: '/images/apps/gaurav-jyotish/og-gaurav-jyotish.png',
-  seoTitle: 'Gaurav Jyotish – Vedic, Western, Chinese Astrology & Numerology App | AuthorGaurav',
+  seoTitle: 'Gaurav Jyotish | Astrology and Numerology App',
   seoDescription:
     'Kundali, Kundli Milan, Muhurta, Western and Chinese astrology and numerology on your Android phone. Private, offline, in English and Hindi. Free for 30 days on Google Play.',
 };

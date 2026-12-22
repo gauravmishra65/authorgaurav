@@ -234,6 +234,7 @@ export async function fetchBlogPosts(): Promise<Post[]> {
     content: row.content ?? undefined,
     category: row.category,
     date: formatDate(row.published_at),
+    publishedAt: row.published_at,
     readTime: row.read_time,
     gradient: row.gradient,
     relatedLink: row.related_link ?? undefined,

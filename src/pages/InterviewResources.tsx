@@ -24,7 +24,7 @@ function buildJsonLd() {
     '@graph': [
       {
         '@type': 'WebPage',
-        name: 'Interview Resources & Tools | The Complete Interview Success Guide | Gaurav Mishra',
+        name: 'Interview Resources and Tools | Gaurav Mishra',
         description: 'Official references, STAR-R tools, interview worksheets, hiring resources and updated links for readers of The Complete Interview Success Guide by Gaurav Mishra.',
         url: pageUrl,
       },
@@ -73,7 +73,7 @@ export default function InterviewResources() {
   return (
     <>
       <Seo
-        title="Interview Resources & Tools | The Complete Interview Success Guide | Gaurav Mishra"
+        title="Interview Resources and Tools | Gaurav Mishra"
         description="Official references, STAR-R tools, interview worksheets, hiring resources and updated links for readers of The Complete Interview Success Guide by Gaurav Mishra."
         path="/interview-resources"
         jsonLd={buildJsonLd()}

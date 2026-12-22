@@ -65,12 +65,17 @@ export function sortBooksByReleaseDate(books: Book[]): Book[] {
 }
 export function getBookSeoTitle(book: Book): string {
   const status = getBookStatus(book);
-  const base = book.seoTitle && !hasReleaseClaim(book.seoTitle) ? book.seoTitle : book.title + ' by ' + book.author;
+  const base = book.seoTitle && book.seoTitle.length <= 65 && !hasReleaseClaim(book.seoTitle) ? book.seoTitle : book.title + ' | ' + book.author;
   return base + (status.isUpcoming ? ' | ' + status.publicLabel : '');
 }
 const hasReleaseClaim = (text: string) => /\b(latest (book|release)|new release|current release|upcoming|coming soon|pre-?order|available now|now available)\b/i.test(text);
 export function getBookSeoDescription(book: Book): string {
   const status = getBookStatus(book);
-  const source = book.seoDescription && !hasReleaseClaim(book.seoDescription) ? book.seoDescription : book.tagline || book.synopsis;
-  return (status.isUpcoming ? status.publicLabel + '. ' : '') + source.slice(0, 160);
+  let source = book.seoDescription && !hasReleaseClaim(book.seoDescription) ? book.seoDescription : book.tagline || book.synopsis;
+  if (source.length < 70 && book.synopsis.length >= 70) source = book.synopsis;
+  const prefix = status.isUpcoming ? status.publicLabel + '. ' : '';
+  const text = source.replace(/\s+/g, ' ').trim();
+  const limit = 165 - prefix.length;
+  const excerpt = text.length <= limit ? text : text.slice(0, limit - 1).replace(/\s+\S*$/, '') + '…';
+  return prefix + excerpt;
 }

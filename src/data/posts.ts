@@ -12,6 +12,8 @@ export interface Post {
   content?: string;
   category: BlogCategory;
   date: string;
+  /** Original machine-readable publication timestamp for structured data. */
+  publishedAt?: string;
   /** Set only when a post has been substantively revised after its original
    * publish date — not touched on every minor edit. Undefined means no
    * "Updated" line renders. */

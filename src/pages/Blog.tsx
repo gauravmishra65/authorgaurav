@@ -16,7 +16,7 @@ export default function Blog() {
   return (
     <>
       <Seo
-        title="Gaurav Mishra's Blog: Writing Craft, Behind the Books & Spiritual Reflections"
+        title="Journal | Books, Writing and Reflection | Gaurav Mishra"
         description="Essays on writing craft, the stories behind the books, spiritual reflections on devotional hymns, and book updates from author Gaurav Mishra."
       />
 

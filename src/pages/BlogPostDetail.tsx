@@ -37,6 +37,8 @@ export default function BlogPostDetail() {
         title={`${post.title} | Gaurav Mishra`}
         description={post.excerpt}
         path={`/blog/${post.slug}`}
+        type="article"
+        lang={post.content && /[\u0900-\u097F]/.test(post.content) ? 'hi' : 'en'}
         jsonLd={{
           '@context': 'https://schema.org',
           '@graph': [
@@ -45,10 +47,11 @@ export default function BlogPostDetail() {
               headline: post.title,
               description: post.excerpt,
               author: { '@type': 'Person', name: 'Gaurav Mishra' },
-              datePublished: post.date,
+              datePublished: post.publishedAt,
               ...(post.updatedDate ? { dateModified: post.updatedDate } : {}),
               articleSection: post.category,
               url: canonicalUrl,
+              mainEntityOfPage: canonicalUrl,
             },
             {
               '@type': 'BreadcrumbList',
@@ -78,7 +81,7 @@ export default function BlogPostDetail() {
           <p className="eyebrow text-gold-lt mb-4">{post.category}</p>
           <h1 className="font-display text-3xl md:text-5xl mb-4">{post.title}</h1>
           <p className="text-ivory/70 text-sm">
-            By Gaurav Mishra · {post.date} · {post.readTime} read
+            By Gaurav Mishra · <time dateTime={post.publishedAt}>{post.date}</time> · {post.readTime} read
             {post.updatedDate && ` · Updated ${post.updatedDate}`}
           </p>
         </div>

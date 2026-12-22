@@ -39,6 +39,7 @@ export default function ReaderCircleWelcome() {
         title="You're In | Reader Circle | Gaurav Mishra"
         description="Confirmation page for new Reader Circle subscribers."
         path="/reader-circle/welcome"
+        noIndex
       />
 
       <section className="bg-ink bg-grain text-ivory">

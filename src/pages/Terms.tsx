@@ -4,7 +4,7 @@ export default function Terms() {
   return (
     <LegalPageLayout
       title="Terms of Use"
-      seoDescription="The terms governing use of authorgaurav.com."
+      seoDescription="Terms for using Gaurav Mishra's author website, including its content, external links, intellectual property and contact information."
       path="/terms"
       lastUpdated="24 July 2026"
     >

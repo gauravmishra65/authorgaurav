@@ -4,7 +4,7 @@ export default function PrivacyPolicy() {
   return (
     <LegalPageLayout
       title="Privacy Policy"
-      seoDescription="How authorgaurav.com collects, stores, and uses your information."
+      seoDescription="Read how authorgaurav.com handles information shared through its contact forms, Reader Circle subscriptions and website analytics."
       path="/privacy-policy"
       lastUpdated="25 July 2026"
     >
