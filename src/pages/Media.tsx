@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import Seo from '../components/Seo';
 import Section from '../components/Section';
@@ -10,7 +12,7 @@ import LanguageBadge from '../components/LanguageBadge';
 import FormatBadge from '../components/FormatBadge';
 import MediaTextDownload from '../components/MediaTextDownload';
 import { getPurchaseOptions } from '../data/books';
-import { fetchBooks } from '../lib/queries';
+import { fetchBooks, fetchReaderPhotos } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { trackEvent } from '../lib/analytics';
 import { getLatestPublishedBook, getBookAvailabilityLabel, getBookStatus } from '../lib/releaseStatus';
@@ -36,7 +38,15 @@ const pressReleases = [
 ];
 
 export default function Media() {
+  const { hash } = useLocation();
   const { data: books, error } = useSupabaseData(fetchBooks, []);
+  const { data: photos, error: photosError } = useSupabaseData(fetchReaderPhotos, []);
+  const bookstorePhotos = (photos ?? []).filter(photo => photo.kind === 'bookstore');
+  useEffect(() => {
+    if (hash === '#bookstores' && (photos || photosError) && (books || error)) {
+      document.getElementById('bookstores')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [hash, photos, photosError, books, error]);
   const currentRelease = books ? getLatestPublishedBook(books) : undefined;
   const covers = books?.filter((b) => b.imageSrc) ?? [];
   const availableReleases = pressReleases.filter(release => {
@@ -118,6 +128,30 @@ export default function Media() {
       </Section>
 
       {error && <p role="status" className="mx-auto max-w-2xl px-6 py-6 text-muted">Book information is temporarily unavailable. The biographies, portrait and media contact remain available.</p>}
+
+      {(bookstorePhotos.length > 0 || photosError) && (
+        <Section id="bookstores" tone="cream">
+          <SectionHeading eyebrow="Bookstore Appearances" title="On Shelves Across India" />
+          <p className="mx-auto max-w-2xl text-center text-muted leading-relaxed mb-8">
+            Photographs of the books in Indian bookstores. Captions identify the locations supplied with each photograph. Stock can change; please check with the store before visiting.
+          </p>
+          {photosError ? <p role="status" className="text-center text-muted">Bookstore photographs are temporarily unavailable.</p> : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {bookstorePhotos.map(photo => (
+                <figure key={photo.id} className="rounded-md border border-gold/20 bg-ivory overflow-hidden">
+                  <div className="aspect-[4/3] p-3 flex items-center justify-center">
+                    <img src={photo.imageSrc} alt={[photo.bookTitle, photo.caption || 'Bookstore photograph'].filter(Boolean).join(' at ')} className="max-h-full max-w-full object-contain" loading="lazy" />
+                  </div>
+                  <figcaption className="border-t border-gold/15 p-4 text-center">
+                    {photo.bookTitle && <p className="font-display text-lg text-ink">{photo.bookTitle}</p>}
+                    {photo.caption && <p className="text-sm text-muted mt-1">{photo.caption}</p>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </Section>
+      )}
 
       {currentRelease && (
         <section className="bg-ink bg-grain text-ivory">

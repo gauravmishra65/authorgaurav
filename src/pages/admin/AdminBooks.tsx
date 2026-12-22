@@ -1,4 +1,5 @@
 import { getBookStatus } from '../../lib/releaseStatus';
+import { isValidDisplayOrder } from '../../lib/bookDisplayOrder';
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2, Plus } from 'lucide-react';
 import {
@@ -76,6 +77,10 @@ export default function AdminBooks() {
       setError(slugProblem);
       return;
     }
+    if (!isValidDisplayOrder(editing.sort_order)) {
+      setError('Display order must be a whole number from 0 to 2147483647.');
+      return;
+    }
     if (editing.featured && books.some(book => book.featured && book.id !== editing.id)) {
       setError('Clear the existing Featured Book before choosing another.');
       return;
@@ -117,11 +122,17 @@ export default function AdminBooks() {
 
       {loading && <p className="text-muted">Loading…</p>}
 
+      <p className="text-sm text-muted mb-4">Display order controls the Books catalogue. Lower numbers appear first; equal numbers use newest release date first. Edit a book to change its number. Release dates and the Featured Book are separate.</p>
+
       {!loading && (
         <div className="rounded-md border border-gold/20 bg-ivory overflow-hidden">
+          <div className="grid grid-cols-[5rem_minmax(0,1fr)_6rem] gap-3 px-4 py-3 border-b border-gold/20 text-sm font-semibold text-ink">
+            <span>Display order</span><span>Book</span><span>Actions</span>
+          </div>
           {books.map((b) => (
-            <div key={b.id} className="flex items-center justify-between px-5 py-3 border-b border-gold/10 last:border-0">
-              <div>
+            <div key={b.id} className="grid grid-cols-[5rem_minmax(0,1fr)_6rem] items-center gap-3 px-4 py-3 border-b border-gold/10 last:border-0">
+              <p className="text-ink tabular-nums" aria-label={`Display order for ${b.title}: ${b.sort_order}`}>{b.sort_order}</p>
+              <div className="min-w-0 wrap-break-word">
                 <p className="font-display text-ink">
                   {b.title}
                   {!getBookStatus({ releaseDate: b.release_date ?? undefined, buyLinks: b.buy_links }).isPublished && <span className="ml-2 label-caps text-2xs text-gold-text border border-gold/40 rounded-full px-2 py-0.5 align-middle">{getBookStatus({ releaseDate: b.release_date ?? undefined, buyLinks: b.buy_links }).publicLabel}</span>}
@@ -129,8 +140,8 @@ export default function AdminBooks() {
                 <p className="text-2xs text-muted">{b.slug} · {b.genre} · {b.language}</p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setEditing(b)} className="p-2 text-muted hover:text-gold-text"><Pencil size={16} /></button>
-                <button onClick={() => handleDelete(b.id)} className="p-2 text-muted hover:text-rose"><Trash2 size={16} /></button>
+                <button onClick={() => setEditing(b)} aria-label={`Edit ${b.title}`} className="min-h-11 min-w-11 p-2 text-muted hover:text-gold-text"><Pencil size={16} aria-hidden="true" /></button>
+                <button onClick={() => handleDelete(b.id)} aria-label={`Delete ${b.title}`} className="min-h-11 min-w-11 p-2 text-muted hover:text-rose"><Trash2 size={16} aria-hidden="true" /></button>
               </div>
             </div>
           ))}
@@ -174,7 +185,7 @@ export default function AdminBooks() {
               <Field label="Image width (px)"><input type="number" value={editing.image_width ?? ''} onChange={(e) => setEditing({ ...editing, image_width: e.target.value ? Number(e.target.value) : undefined })} className="input" /></Field>
               <Field label="Image height (px)"><input type="number" value={editing.image_height ?? ''} onChange={(e) => setEditing({ ...editing, image_height: e.target.value ? Number(e.target.value) : undefined })} className="input" /></Field>
               <Field label="Gradient (Tailwind classes)"><input value={editing.gradient ?? ''} onChange={(e) => setEditing({ ...editing, gradient: e.target.value })} className="input" /></Field>
-              <Field label="Sort order"><input type="number" value={editing.sort_order ?? 0} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} className="input" /></Field>
+              <Field label="Display order"><input type="number" min="0" max="2147483647" step="1" value={editing.sort_order ?? ''} onChange={(e) => setEditing({ ...editing, sort_order: e.target.value === '' ? undefined : Number(e.target.value) })} className="input" /><p className="text-sm text-muted mt-1">Lower numbers appear first in Books.</p></Field>
               <Field label="Release date (required for publication labels)"><input type="date" value={editing.release_date ?? ''} onChange={(e) => setEditing({ ...editing, release_date: e.target.value || null })} className="input" /></Field>
               <Field label="Featured Book (homepage and announcement — choose only one)">
                 <select value={editing.featured ? 'true' : 'false'} onChange={(e) => setEditing({ ...editing, featured: e.target.value === 'true' })} className="input">

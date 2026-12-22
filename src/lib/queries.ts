@@ -41,6 +41,7 @@ interface BookRow {
   lazada_url: string | null;
   goodreads_url: string | null;
   featured: boolean;
+  sort_order: number | null;
   milestone_sales_count: number | null;
   milestone_month_label: string | null;
   milestone_store_count: number | null;
@@ -104,6 +105,7 @@ function mapBook(row: BookRow, testimonials: Testimonial[]): Book {
     lazadaUrl: row.lazada_url ?? undefined,
     goodreadsUrl: row.goodreads_url ?? undefined,
     featured: row.featured,
+    sortOrder: row.sort_order ?? undefined,
     milestoneSalesCount: row.milestone_sales_count ?? undefined,
     milestoneMonthLabel: row.milestone_month_label ?? undefined,
     milestoneStoreCount: row.milestone_store_count ?? undefined,

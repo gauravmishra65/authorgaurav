@@ -53,7 +53,7 @@ export interface AdminBookRow {
 }
 
 export async function fetchAdminBooks(): Promise<AdminBookRow[]> {
-  const { data, error } = await supabase.from('authorgaurav_books').select('*').order('sort_order');
+  const { data, error } = await supabase.from('authorgaurav_books').select('*').order('sort_order', { nullsFirst: false }).order('release_date', { ascending: false, nullsFirst: false }).order('slug');
   if (error) throw error;
   return data as AdminBookRow[];
 }

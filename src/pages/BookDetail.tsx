@@ -22,7 +22,6 @@ import LalitaBackground from '../components/LalitaBackground';
 import VishnuBackground from '../components/VishnuBackground';
 import { getBookTheme } from '../data/bookThemes';
 import { fetchBooks, fetchBlogPosts, fetchReaderPhotos } from '../lib/queries';
-import { buildBookstoreAvailabilityText } from '../lib/bookstoreAvailability';
 import { buildMilestoneParts } from '../lib/milestoneText';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { getBookStatus, getBookSeoTitle, getBookSeoDescription, validReleaseDate } from '../lib/releaseStatus';
@@ -98,7 +97,6 @@ export default function BookDetail() {
   const isHindiRelabel = isLalita || isVishnu;
   const isInterviewGuide = book.slug === 'interview-guide';
   const bookstorePhotos = (allPhotos ?? []).filter((p) => p.kind === 'bookstore' && p.bookTitle === book.title);
-  const bookstoreAvailabilityText = buildBookstoreAvailabilityText(book.title, bookstorePhotos);
   const milestoneParts = buildMilestoneParts(book);
   // Reverse of JournalBookCTA's lookup (post -> book): here it's book -> any
   // posts that named this book as their relatedLink. Real data only, same
@@ -398,40 +396,14 @@ export default function BookDetail() {
         </Section>
       )}
 
-      {/* Any book with real bookstore photos on file gets this section — not tied to a specific book */}
       {bookstorePhotos.length > 0 && (
-        <section className="bg-(--book-surface)">
-          <div className="mx-auto max-w-5xl px-6 py-16">
-            <p className="eyebrow mb-4 text-center" style={{ color: 'var(--book-accent-text)' }}>Now in Stores</p>
-            <h2 className="font-display text-2xl md:text-3xl text-center mb-4" style={{ color: 'var(--book-text)' }}>On Shelves Across India</h2>
-            {bookstoreAvailabilityText && (
-              <p className="leading-relaxed max-w-2xl mx-auto text-center mb-10" style={{ color: 'color-mix(in srgb, var(--book-text) 80%, transparent)' }}>
-                {bookstoreAvailabilityText}
-              </p>
-            )}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-              {bookstorePhotos.map((photo) => (
-                <figure
-                  key={photo.id}
-                  className="rounded-md border bg-(--book-bg) overflow-hidden"
-                  style={{ borderColor: 'color-mix(in srgb, var(--book-accent) 20%, transparent)' }}
-                >
-                  <div className="h-48 flex items-center justify-center bg-(--book-bg) p-2">
-                    <img src={photo.imageSrc} alt={photo.caption || `${book.title} on a bookstore shelf in India`} className="max-h-full max-w-full object-contain" loading="lazy" />
-                  </div>
-                  {photo.caption && (
-                    <figcaption
-                      className="px-3 py-2.5 text-sm font-medium text-center border-t"
-                      style={{ color: 'color-mix(in srgb, var(--book-text) 85%, transparent)', borderColor: 'color-mix(in srgb, var(--book-accent) 10%, transparent)' }}
-                    >
-                      {photo.caption}
-                    </figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
+        <div className="bg-(--book-surface)">
+          <div className="mx-auto max-w-4xl px-6 py-8 text-center">
+            <a href="/media/#bookstores" className="inline-flex min-h-11 items-center underline underline-offset-4" style={{ color: 'var(--book-accent-text)' }}>
+              View bookstore photographs in Media
+            </a>
           </div>
-        </section>
+        </div>
       )}
 
       {/* Offbeat Love only: reader-fit + setting sections */}

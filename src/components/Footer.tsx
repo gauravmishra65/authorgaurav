@@ -58,6 +58,7 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li><a href="https://off-beat-love.com" target="_blank" rel="noopener noreferrer" className="text-ivory/75 hover:text-ivory transition-colors wrap-break-word">off-beat-love.com ↗</a></li>
               <li><a href="https://the-shadow-code.com" target="_blank" rel="noopener noreferrer" className="text-ivory/75 hover:text-ivory transition-colors wrap-break-word">the-shadow-code.com ↗</a></li>
+              <li><a href="https://zero-account.com/" target="_blank" rel="noopener noreferrer" className="text-ivory/75 hover:text-ivory transition-colors wrap-break-word">zero-account.com ↗</a></li>
               <li><a href="https://writetogetherhub.com" target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('writetogetherhub_click', { source: 'footer' })} className="text-ivory/75 hover:text-ivory transition-colors wrap-break-word">writetogetherhub.com ↗</a></li>
             </ul>
           </div>

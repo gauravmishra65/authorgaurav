@@ -64,6 +64,8 @@ export interface Book {
   goodreadsUrl?: string;
   /** Marketing priority only; independent of publication chronology. */
   featured?: boolean;
+  /** Admin-set catalogue placement; lower numbers first, independent of release date. */
+  sortOrder?: number;
   /** Sales-milestone banner on the book page (e.g. "850+ copies sold in
    * September 2026"). Shown only when milestoneSalesCount is set — admin
    * clears it to null to turn the banner off between milestones. */

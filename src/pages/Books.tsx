@@ -11,6 +11,7 @@ import WhereToBuyButton from '../components/WhereToBuyButton';
 import { fetchBooks } from '../lib/queries';
 import { readerGroups, resolveReaderGroup, matchesReaderGroup } from '../lib/readerDiscovery';
 import { useSupabaseData } from '../lib/useSupabaseData';
+import { sortBooksByDisplayOrder } from '../lib/bookDisplayOrder';
 
 export default function Books() {
   const { data: books, loading, error } = useSupabaseData(fetchBooks, []);
@@ -28,7 +29,7 @@ export default function Books() {
 
   const filtered = useMemo(() => {
     if (!books) return [];
-    return books.filter((b) => {
+    return sortBooksByDisplayOrder(books).filter((b) => {
       if (query.trim() && !b.title.toLowerCase().includes(query.trim().toLowerCase())) return false;
       if (!matchesReaderGroup(b, category)) return false;
       if (status === 'Upcoming' && !getBookStatus(b).isUpcoming) return false;
@@ -80,9 +81,9 @@ export default function Books() {
         <div className="mx-auto max-w-6xl px-6 py-16">
           <div className="text-center mb-10">
             <p className="eyebrow text-gold-lt mb-3">Explore the Dedicated Worlds</p>
-            <h2 className="font-display text-2xl md:text-3xl">Two books, two microsites</h2>
+            <h2 className="font-display text-2xl md:text-3xl">Explore the book websites</h2>
           </div>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-3">
             <a href="https://off-beat-love.com" target="_blank" rel="noopener noreferrer"
               className="group rounded-md border border-gold/25 bg-ink p-8 text-center transition-all hover:-translate-y-1 hover:border-gold/50">
               <p className="font-display text-xl mb-2 group-hover:text-gold-lt transition-colors">Offbeat Love</p>
@@ -94,6 +95,12 @@ export default function Books() {
               <p className="font-display text-xl mb-2 group-hover:text-gold-lt transition-colors">Shadow Code</p>
               <p className="text-sm text-ivory/70 mb-4">Visit the dedicated site for behind-the-scenes and the world of the thriller.</p>
               <span className="inline-flex items-center gap-1.5 label-caps text-gold-lt">the-shadow-code.com <ExternalLink size={16} /></span>
+            </a>
+            <a href="https://zero-account.com/" target="_blank" rel="noopener noreferrer"
+              className="group rounded-md border border-gold/25 bg-ink p-8 text-center transition-all hover:-translate-y-1 hover:border-gold/50">
+              <p className="font-display text-xl mb-2 group-hover:text-gold-lt transition-colors">Zero Account</p>
+              <p className="text-sm text-ivory/70 mb-4">Visit the dedicated website for Zero Account.</p>
+              <span className="inline-flex items-center gap-1.5 label-caps text-gold-lt">zero-account.com <ExternalLink size={16} aria-hidden="true" /></span>
             </a>
           </div>
         </div>
