@@ -141,3 +141,8 @@ The separate Zero Account microsite date correction, email-provider setup and la
 ## Follow-up implementation — 22 December 2026
 
 The next mobile discovery, storefront, branding and Media-navigation changes are prepared locally. See [the current 90-day progress record](90-day-plan-progress-2026-12-22.md) for test evidence, the raw event baseline and unresolved email/date inputs. The Book table now reports Zero Account English as 30 January 2027; the separate microsite correction is held for owner confirmation because the earlier instruction was 15 January. This follow-up has not been pushed or deployed.
+
+
+## Follow-up deployment verified — 23 December 2026
+
+The main-site discovery, collage, featured-book, announcement, storefront and Media-navigation changes are now live in application commit 0cc426b. [Deployment 158](https://github.com/gauravmishra65/authorgaurav/actions/runs/51116168244) succeeded. The current progress record contains CI results, eight live mobile/desktop checks and 42-page production SEO verification. This supersedes the preceding local-only follow-up status; microsite date confirmation and email setup remain pending.

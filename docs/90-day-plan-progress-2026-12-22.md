@@ -1,8 +1,8 @@
 # 90-day improvement plan: implementation progress
 
-22 December 2026. Status: **in progress**. This batch was prepared locally and approved for push and deployment on 23 December 2026. Deployment verification will be recorded below.
+Updated 23 December 2026. Status: **main-site batch deployed and verified; full 90-day plan remains in progress**.
 
-## Prepared in this batch
+## Work in this batch
 
 - Shorter homepage opening, with a legible author name in the header and a featured cover, hook and book link in the initial mobile viewport.
 - Mobile catalogue filters collapse behind a keyboard-accessible Filters button. Active interest/language and the result count remain visible. URL filters, refresh and Back navigation remain supported. Existing display-order numbers are preserved.
@@ -60,7 +60,7 @@ The earlier Search Console baseline remains 35 clicks, about 2.08k impressions, 
 | Window | Status | Still required |
 |---|---|---|
 | First week | Partly complete | Confirm and publish consistent microsite date; connect and prove email delivery. Catalogue/Media/link/Journal changes from the preceding batch are already live. |
-| Weeks 2–4 | Website implementation prepared locally | Owner review and release, post-deployment checks, short real-reader usability sessions. Baseline counts are recorded above. |
+| Weeks 2–4 | Website implementation deployed and verified | Short real-reader usability sessions remain. Baseline counts are recorded above. |
 | Weeks 5–8 | Pending | Four substantive author-reviewed pieces, more genuine samples, balanced India/Singapore outreach and recorded responses/referrals. Two earlier Journal articles are already published; no new article or outreach was sent in this batch. |
 | Weeks 9–12 | Pending measurement period | Compare country/query/landing-page results and reader actions; record what remains inconclusive. |
 
@@ -78,4 +78,17 @@ Validation: typecheck and lint passed; 80 unit tests, 81 relevant browser tests 
 
 ## Release approved — 23 December 2026
 
-The owner approved pushing and deploying the main-site improvements, the moving book collage, both featured books and the new Bhagavad Gita announcement. The announcement links to Bhagavad Gita and Me. The separate Zero Account microsite correction remains excluded pending date confirmation. Email-service setup also remains pending. Deployment and live validation are in progress.
+The owner approved pushing and deploying the main-site improvements, the moving book collage, both featured books and the new Bhagavad Gita announcement. The announcement links to Bhagavad Gita and Me. The separate Zero Account microsite correction remains excluded pending date confirmation. Email-service setup also remains pending. Deployment and live validation completed successfully, as recorded below.
+
+
+## Deployment verified — 23 December 2026
+
+Application commit **0cc426bca4718180e44145a29c92f132c0b5ea63** was pushed to phase-04-06-reader-growth and fast-forwarded to main. [GitHub Pages run 158](https://github.com/gauravmishra65/authorgaurav/actions/runs/51116168244) completed successfully. This record supersedes the earlier local-only status.
+
+GitHub checks: clean install, typecheck, lint, **80 unit tests**, **288 browser tests**, content validation (zero failures, six existing warnings), a **42-page build**, link and built-SEO validation (zero failures/warnings), and **15 production-loading tests** all passed.
+
+Eight live page/viewport checks passed at 375px and 1440px: the Bhagavad Gita announcement links to the correct book, Shadow Code and Bhagavad Gita and Me are both featured, all 15 collage covers match the live stored display order, right-to-left motion and pause work, the mobile catalogue filters work, the Singapore storefront/selected edition persist in the purchase URL, and Media retains ten bookstore photographs with working anchor navigation. No browser page errors were recorded. The interaction checks wait for the static-to-interactive page swap before exercising controls.
+
+Production SEO validation passed on all 42 public pages with **zero failures and warnings**. IndexNow accepted all 42 updated URLs with HTTP 200; this confirms receipt rather than indexing. Live evidence is in the adjacent book-discovery-live-2026-12-23 output folder.
+
+The separate Zero Account microsite was not pushed or deployed. Its date confirmation, email-service setup, author-reviewed content/outreach and later performance measurement remain pending. No book rows or display-order numbers were changed.
