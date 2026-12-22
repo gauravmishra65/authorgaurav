@@ -86,10 +86,13 @@ test('A Journey of Grace shows zero purchase links (no real retailer link exists
   await expect(buyLinks).toHaveCount(0);
 });
 
-test('a dated publication without retailer links makes no purchase claim', async ({ page }) => {
+test('Zero Account English uses the approved future date without a purchase claim', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-22T12:00:00Z'));
   await page.goto('/books/the-zero-account');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zero Account');
-  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Coming Soon', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('main').getByText('15 January 2027', { exact: true }).first()).toBeVisible();
+  await expect(page).toHaveTitle(/Coming Soon/);
   await expect(page.locator('main a').filter({ hasText: /Buy Now|Pre-order/i })).toHaveCount(0);
 });
 

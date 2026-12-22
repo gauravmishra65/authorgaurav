@@ -1,0 +1,128 @@
+{
+  "capturedAt": "2026-12-22T12:37:40.466Z",
+  "reason": "Owner supplied 15 January 2027 for the English edition on 22 December 2026.",
+  "books": [
+    {
+      "id": "8f5d4f77-43fe-41fa-b810-5e00e99968ff",
+      "slug": "zero-account-hindi",
+      "title": "Zero Account (ज़ीरो अकाउंट)",
+      "title_html": null,
+      "author": "Gaurav Mishra",
+      "tagline": "\"सच धीमी घड़ी पर चलता है। झूठ तेज़ रफ़्तार पर।\")",
+      "synopsis": "एक फ़ोरेंसिक विश्लेषक, जिसने धोखाधड़ी पकड़ने वाला सिस्टम ख़ुद बनाया था, उसी को अंजाम देने के इल्ज़ाम में फँस जाती है — उसकी अपनी आवाज़ की एक बनावटी रिकॉर्डिंग से। उसके पास अठारह दिन हैं ये साबित करने के लिए कि जिस रिकॉर्ड पर उसने पूरी ज़िंदगी भरोसा किया, वो एक ऐसे झूठ से आगे निकल सकता है जो पहले ही वायरल हो चुका है।",
+      "genre": "Fiction",
+      "language": "Hindi",
+      "gradient": "from-ink via-rose to-amber-400",
+      "text_on_dark": true,
+      "image_src": "/images/book-covers/Zero-hindi.webp",
+      "image_width": 1250,
+      "image_height": 2000,
+      "book_website": "https://zero-account.com/",
+      "buy_links": [
+        {
+          "href": "#",
+          "label": "Flipkart"
+        },
+        {
+          "href": "#",
+          "label": "Kindle"
+        }
+      ],
+      "sort_order": 9,
+      "created_at": "2026-08-08T12:18:30.510861+00:00",
+      "updated_at": "2026-08-08T12:18:30.510861+00:00",
+      "status": "published",
+      "release_date": "2026-10-30",
+      "kindle_url": null,
+      "paperback_url": null,
+      "featured": false,
+      "subtitle": null,
+      "original_language": null,
+      "translated_titles": null,
+      "author_note": null,
+      "isbn10": null,
+      "isbn13": null,
+      "page_count": null,
+      "formats": null,
+      "sample_url": null,
+      "trailer_url": null,
+      "themes": null,
+      "reading_audience": null,
+      "seo_title": "ज़ीरो अकाउंट (Zero Account) | गौरव मिश्रा का हिंदी थ्रिलर",
+      "seo_description": "गौरव मिश्रा का हिंदी थ्रिलर ज़ीरो अकाउंट: झूठी रिकॉर्डिंग से फँसी एक फ़ोरेंसिक विश्लेषक के पास अपनी बेगुनाही साबित करने के लिए अठारह दिन हैं।",
+      "categories": [
+        "Thriller"
+      ],
+      "goodreads_url": null,
+      "shopify_url": null,
+      "shopee_url": null,
+      "lazada_url": null,
+      "milestone_sales_count": null,
+      "milestone_month_label": null,
+      "milestone_store_count": null,
+      "amazon_in_url": null,
+      "amazon_us_url": null
+    },
+    {
+      "id": "fae3614b-ba09-4b23-a636-e98f12eedcb5",
+      "slug": "the-zero-account",
+      "title": "Zero Account",
+      "title_html": "<span style=\"color:#e2e8f0\">The Zero</span> <span style=\"color:#4f9eff\">Account</span>",
+      "author": "Gaurav Mishra",
+      "tagline": "The record outlasts the crime.",
+      "synopsis": "A forensic analyst who built the system meant to catch financial fraud is framed for committing it by a synthetically generated recording of her own voice and has eighteen days to prove that the record she spent her life trusting can still outrun a lie that already went viral.\n\n\n2:31 a.m., Singapore. Seventeen transactions move through the credentials of Sunita Verma, a forensic analyst, in an eight-second window — redirecting a $1.143 billion cascade before it can hit real accounts. By morning, she's the prime suspect in the fraud she actually stopped.\n\nThe real architecture behind it is called Zero — not a system that hides evidence, but one that prevents evidence from ever forming, built as the evolved, uncatchable successor to the \"fastpath\" network from Book One. Its architect, Cornelius V, studied exactly how that earlier network got caught and designed Zero to never make the same mistake.",
+      "genre": "Fiction",
+      "language": "English",
+      "gradient": "from-[#050810] via-[#0a1220] to-[#0f1b2e]",
+      "text_on_dark": true,
+      "image_src": "/images/book-covers/Zero_ENG.webp",
+      "image_width": 1800,
+      "image_height": 2700,
+      "book_website": "https://zero-account.com/",
+      "buy_links": [
+        {
+          "href": "#",
+          "label": "Flipkart"
+        },
+        {
+          "href": "#",
+          "label": "Kindle"
+        }
+      ],
+      "sort_order": 8,
+      "created_at": "2026-07-16T13:41:02.457063+00:00",
+      "updated_at": "2026-07-16T13:41:02.457063+00:00",
+      "status": "upcoming",
+      "release_date": "2026-11-12",
+      "kindle_url": null,
+      "paperback_url": null,
+      "featured": false,
+      "subtitle": null,
+      "original_language": null,
+      "translated_titles": null,
+      "author_note": null,
+      "isbn10": null,
+      "isbn13": null,
+      "page_count": null,
+      "formats": null,
+      "sample_url": null,
+      "trailer_url": null,
+      "themes": null,
+      "reading_audience": null,
+      "seo_title": null,
+      "seo_description": null,
+      "categories": [
+        "Thriller"
+      ],
+      "goodreads_url": null,
+      "shopify_url": null,
+      "shopee_url": null,
+      "lazada_url": null,
+      "milestone_sales_count": null,
+      "milestone_month_label": null,
+      "milestone_store_count": null,
+      "amazon_in_url": null,
+      "amazon_us_url": null
+    }
+  ]
+}

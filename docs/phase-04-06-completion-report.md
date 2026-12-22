@@ -1,6 +1,6 @@
 # Phases 04–06 — implementation and release review
 
-22 December 2026. Work branch: `phase-04-06-reader-growth`. The website changes are saved locally and have **not been pushed or deployed**. The production baseline remains Phase 03, `4c7776217512b0417f823b941f69a60a91a2c2b8`. Search-console actions below were separately completed against the existing live website.
+22 December 2026. Work branch: `phase-04-06-reader-growth`. This records implementation and pre-release verification. The owner subsequently approved push and deployment, a real email test, and corrected Zero Account English's release date to 15 January 2027. Follow-up actions are recorded in the [release report](phase-04-06-release-report.md). The rollback production baseline is Phase 03, `4c7776217512b0417f823b941f69a60a91a2c2b8`.
 
 ## Delivered
 
@@ -22,7 +22,7 @@ Two original evergreen articles, a site update and a newsletter are ready for au
 | Phase 05 | Phase 04 `55c2419` | `Phase-05`, `rollback/phase-05` |
 | Phase 06 | Phase 05 `14620dd` | `Phase-06`, `rollback/phase-06` |
 
-The rollback references were verified. No new reference was pushed. The [public content backup](../backups/phase-04-public-content-before.json) contains 15 Book rows and three Journal rows, without subscriber data. This phase did not change those database rows. Rollback of code does not undo search-engine submission receipts.
+The rollback references were verified before release. The [public content backup](../backups/phase-04-public-content-before.json) contains 15 Book rows and three Journal rows, without subscriber data. A subsequent owner-approved correction changed only Zero Account English's release date; both editions were backed up separately first. Rollback of code does not undo database edits or search-engine submission receipts.
 
 ## Verification
 
@@ -39,7 +39,7 @@ The rollback references were verified. No new reference was pushed. The [public 
 | Built search metadata | 40 pages; 0 failures, 0 warnings |
 | Public content validator | 15 books, 3 articles; 0 failures, 6 warnings |
 | Live production SEO baseline | 40 pages; 0 failures, 14 existing warnings; the new build resolves these warnings |
-| Live release-status audit | **One unresolved stored-status mismatch**, described below; command exits 1 |
+| Live release-status audit | Initially found one mismatch; after the owner's date correction, all 15 books pass with 0 issues |
 
 The first full browser run passed 255 tests and failed 16 old exact-title expectations after the intentional Phase 05 shortening. The test now uses explicit revised editorial titles, independently of the implementation helper. All 41 release-status regression tests then passed, covering all 16 earlier failures. The tests for future releases, schema dates, punctuation and purchase availability remain intact. No failed application behavior was waived.
 
@@ -78,10 +78,10 @@ Evidence: [Lighthouse results](../../phase-04-06-evidence/lighthouse/summary.jso
 
 ## Remaining items and release decision
 
-1. **Book-record mismatch:** Zero Account (English), release date **12 November 2026**, retains `status=upcoming`. The application correctly displays its date-derived published status. The audit flags the stale redundant value; no database edit was made. Latest release remains **Bhagavad Gita and Me** and the featured marketing book remains **Shadow Code**.
+1. **Book-record mismatch resolved:** The owner supplied **15 January 2027** for Zero Account English. Its central release date was corrected from 12 November 2026, while `status=upcoming` remains correct. The date-derived public label is Coming Soon. The Hindi edition was verified unchanged. The release audit now has 0 issues. Latest release remains **Bhagavad Gita and Me** and the featured marketing book remains **Shadow Code**.
 2. Six content warnings remain: one duplicate Paperback/Amazon destination for The Friend You Keep (already consolidated in the interface); three missing stored SEO-field sets (safe descriptions/titles are generated); two duplicate bookstore captions requiring author knowledge of branch names. These are not broken internal links.
-3. Actual newsletter delivery and unsubscribe behavior still require an authorized real inbox test. No sample was invented for an interest without one; the supplied Offbeat Love sample remains externally unverified by the web-fetch service. Print-resolution assets require author-supplied files.
+3. The owner authorized a real signup/delivery test. The endpoint returned HTTP 200, `status=duplicate`, `providerStatus=skipped`: the address was already registered and the configured function has no Brevo API key. Email delivery and unsubscribe verification require connecting the owner's email service first. No sample was invented for an interest without one; the supplied Offbeat Love sample remains externally unverified by the web-fetch service. Print-resolution assets require author-supplied files.
 4. Author review/publication remains necessary for the new Journal and newsletter drafts. Advertising still needs account/billing, budget and platform conversion setup before any activation.
-5. **Push and deployment require fresh explicit approval.** After deployment, rerun production SEO, check the Reader Circle and media journeys, and submit only newly live/changed URLs. The local-build QA does not certify an undeployed production release.
+5. **Push and deployment were explicitly approved by the owner.** Deployment success and subsequent production verification must be recorded in the release report. The local-build QA alone does not certify a production release.
 
-The local implementation and review are complete with the specific data/operational exceptions above. Do not describe all validators as passing or claim verified email delivery, field INP, guaranteed indexing or live campaigns.
+The local implementation and review are complete with the specific operational exceptions above. Do not claim verified email delivery, field INP, guaranteed indexing or live campaigns.
