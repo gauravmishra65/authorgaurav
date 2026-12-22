@@ -54,7 +54,7 @@ The next homepage design should be reviewed at 375, 768 and 1440px before implem
 4. **Bookstore photographs:** moved the gallery to `/media/#bookstores`, with title/store captions. Relevant book pages retain a short link to the gallery. “Bookstore Appearances” replaces “Now in Stores”; “On Shelves Across India” remains the section heading. The accompanying text explains that stock changes and should be checked with the store. Photographs are historical evidence, not live inventory.
 5. **Journal:** improved section-heading size and spacing. No article wording was changed.
 
-The Media anchor waits for both book and photo data before scrolling, avoiding a mobile jump to the wrong position. The link uses its book theme's matching background so its text remains readable. These changes are uncommitted and undeployed at the time of this report.
+The Media anchor waits for both book and photo data before scrolling, avoiding a mobile jump to the wrong position. The link uses its book theme's matching background so its text remains readable. These changes were subsequently committed and deployed as recorded below.
 
 ## Resolve before a larger campaign
 
@@ -128,3 +128,11 @@ With this traffic level, begin with short reader usability sessions and sequenti
 - Public content audit: 15 books, five posts, zero failures and six recorded warnings. Release audit: no issues; latest published book remains Bhagavad Gita and Me, marketing book remains Shadow Code.
 
 Baseline commit: `ade9c29` on `phase-04-06-reader-growth`. This work made no database writes. Recovery after a future release is to revert the specific code commit and rebuild; do not overwrite the book table or later author edits. The original Phase 01 checkpoint remains a separate historical baseline.
+
+## Deployment completed — 22 December 2026
+
+Commit `500333f75134b0aa05538a75b1f99fc16d4890db` was pushed to the working branch and then fast-forwarded to `main` following the deployment instruction. [GitHub Pages deployment 157](https://github.com/gauravmishra65/authorgaurav/actions/runs/51071350851) completed successfully, including typecheck, lint, unit tests, the full browser suite, content validation, build, link/SEO checks and production-rendering tests.
+
+Six targeted live checks passed at 375px and 1440px: all 15 books follow the stored numeric order, the Zero Account links are present, the book-page link reaches the ten-photo Media gallery, and Journal headings measure 24px/30px. Production SEO validation passed on all 42 pages with zero failures and warnings. IndexNow accepted the 42 updated public URLs with HTTP 200; this confirms receipt, not indexing. Existing order numbers and database rows were not changed.
+
+The separate Zero Account microsite date correction, email-provider setup and larger design roadmap remain outstanding.

@@ -36,4 +36,8 @@ Google recommends sitemaps for many URLs and URL Inspection for a few changed pa
 4. Check Google/Bing page inspection for important book pages and new Journal pages. Record indexed/not-indexed reasons rather than treating a sitemap count as an index count.
 5. Review query and country data after enough fresh data has accumulated. Correct genuine exclusions, canonical problems or crawl errors; avoid repeated blind submissions.
 
-No bulk directory submission service, paid indexing service or account on an unrelated engine was used. New website code remains local; only the Google/Bing sitemap refreshes and Brave homepage submission were carried out externally in this review.
+No bulk directory submission service, paid indexing service or account on an unrelated engine was used. During the initial review, only the Google/Bing sitemap refreshes and Brave homepage submission were carried out externally.
+
+## Post-deployment update — 22 December 2026
+
+The website changes were deployed in commit `500333f75134b0aa05538a75b1f99fc16d4890db` through [deployment 157](https://github.com/gauravmishra65/authorgaurav/actions/runs/51071350851). All 42 live pages passed SEO validation, and targeted mobile/desktop checks confirmed the updated catalogue, Media gallery and Journal typography. Because the footer link changed across the public site, all 42 canonical sitemap URLs were submitted once to IndexNow after deployment. The service returned HTTP 200. Indexing and ranking remain subject to each engine's processing.
