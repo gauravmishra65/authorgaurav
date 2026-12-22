@@ -136,3 +136,8 @@ Commit `500333f75134b0aa05538a75b1f99fc16d4890db` was pushed to the working bran
 Six targeted live checks passed at 375px and 1440px: all 15 books follow the stored numeric order, the Zero Account links are present, the book-page link reaches the ten-photo Media gallery, and Journal headings measure 24px/30px. Production SEO validation passed on all 42 pages with zero failures and warnings. IndexNow accepted the 42 updated public URLs with HTTP 200; this confirms receipt, not indexing. Existing order numbers and database rows were not changed.
 
 The separate Zero Account microsite date correction, email-provider setup and larger design roadmap remain outstanding.
+
+
+## Follow-up implementation — 22 December 2026
+
+The next mobile discovery, storefront, branding and Media-navigation changes are prepared locally. See [the current 90-day progress record](90-day-plan-progress-2026-12-22.md) for test evidence, the raw event baseline and unresolved email/date inputs. The Book table now reports Zero Account English as 30 January 2027; the separate microsite correction is held for owner confirmation because the earlier instruction was 15 January. This follow-up has not been pushed or deployed.

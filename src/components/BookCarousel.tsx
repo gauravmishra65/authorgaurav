@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import type { Book } from '../data/books';
 import { trackEvent } from '../lib/analytics';
-import BookCard from './BookCard';
-import SectionHeading from './SectionHeading';
+import BookCover from './BookCover';
+import { sortBooksByDisplayOrder } from '../lib/bookDisplayOrder';
 
-export default function BookCarousel({ books }: { books: Book[] }) {
+export default function BookCarousel({ books: sourceBooks }: { books: Book[] }) {
+  const books = useMemo(() => sortBooksByDisplayOrder(sourceBooks), [sourceBooks]);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const shelfRef = useRef<HTMLDivElement>(null);
@@ -83,34 +84,19 @@ export default function BookCarousel({ books }: { books: Book[] }) {
   if (books.length === 0) return null;
 
   return (
-    <section id="home-books" className="py-16 md:py-20 scroll-mt-24" aria-label="Explore the Books">
-      <div className="mx-auto max-w-6xl px-6 text-center">
-        <SectionHeading eyebrow="The Library" title="Explore the Books" />
-        <p className="text-text/70 leading-relaxed max-w-xl mx-auto mb-8">
-          Discover the complete collection, from suspense and love to faith and personal growth, in Hindi and English.
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mb-8">
-          <div className="flex items-center gap-4">
-            <button type="button" onClick={() => browse(-1)} aria-label="Previous books" aria-controls="home-book-shelf" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-gold/40 text-gold-text hover:bg-gold/10">
-              <ArrowLeft size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaused((value) => !value)}
-              aria-pressed={paused}
-              aria-controls="home-book-shelf"
-              className="carousel-pause inline-flex min-h-11 items-center gap-2 label-caps text-muted hover:text-ink transition-colors"
-            >
-              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-              {paused ? 'Play' : 'Pause'} book scrolling
-            </button>
-            <button type="button" onClick={() => browse(1)} aria-label="Next books" aria-controls="home-book-shelf" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-gold/40 text-gold-text hover:bg-gold/10">
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
-          </div>
-          <Link to="/books/" className="btn-caps btn-gold-outline inline-block rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'View All Books' })}>
-            View All Books
-          </Link>
+    <section id="home-books" className="bg-cream py-6 md:py-8 scroll-mt-24" aria-label="Book collage">
+      <div className="mx-auto max-w-6xl px-6 flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div>
+          <p className="eyebrow text-gold-text mb-1">The Collection</p>
+          <h2 className="font-display text-2xl md:text-3xl text-ink">On the bookshelf</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => browse(-1)} aria-label="Previous books" aria-controls="home-book-shelf" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-gold/40 text-gold-text"><ArrowLeft size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-controls="home-book-shelf" className="carousel-pause inline-flex min-h-11 min-w-11 items-center gap-2 px-2 text-sm text-gold-text">
+            {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+            {paused ? 'Play' : 'Pause'} book scrolling
+          </button>
+          <button type="button" onClick={() => browse(1)} aria-label="Next books" aria-controls="home-book-shelf" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-gold/40 text-gold-text"><ArrowRight size={18} aria-hidden="true" /></button>
         </div>
       </div>
 
@@ -122,7 +108,7 @@ export default function BookCarousel({ books }: { books: Book[] }) {
         aria-label="All books"
         aria-describedby="home-book-shelf-help"
         tabIndex={0}
-        className="book-carousel"
+        className="book-carousel mx-auto max-w-6xl"
         onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
         onPointerLeave={() => setHovered(false)}
         onPointerDown={() => setPaused(true)}
@@ -130,29 +116,33 @@ export default function BookCarousel({ books }: { books: Book[] }) {
         onWheel={(event) => { if (event.deltaX || event.shiftKey) setPaused(true); }}
         onKeyDown={onKeyDown}
       >
-        <div ref={trackRef} className="book-carousel-track relative flex w-max py-3">
-          {[false, true].map((duplicate) => books.map((book) => (
+        <div ref={trackRef} className="book-carousel-track relative flex w-max pt-5 pb-3">
+          {[false, true].map((duplicate) => books.map((book, index) => (
             <div
               key={`${duplicate ? 'copy' : 'book'}-${book.id}`}
               aria-hidden={duplicate || undefined}
-              className={`book-carousel-card mr-6 w-[264px] shrink-0 sm:w-[280px] ${duplicate ? 'cursor-pointer' : ''}`}
+              data-book-slug={duplicate ? undefined : book.slug}
+              className={`book-collage-item mr-6 w-[80px] md:w-[104px] shrink-0 ${index % 2 ? 'pt-3' : ''} ${duplicate ? 'book-collage-copy cursor-pointer' : ''}`}
               onClick={duplicate ? () => {
                 trackEvent('book_explore', { book: book.slug, source: 'home-book-carousel' });
                 navigate(`/books/${book.slug}/`);
               } : undefined}
             >
-              {/* Loop copies are clickable but stay out of the keyboard and
-                  screen-reader order; every title has an original link. */}
-              <div inert={duplicate || undefined} className="h-full">
-                <BookCard book={book} source="home-book-carousel" showRetailerButtons={false} showSalesBadge />
-              </div>
+              {duplicate ? <>
+                <BookCover {...book} size="collage" />
+                <p className="text-xs text-ink leading-snug mt-3 line-clamp-2">{book.title}</p>
+              </> : <Link to={`/books/${book.slug}/`} className="block rounded-sm" aria-label={`${book.title}: view details`} onClick={() => trackEvent('book_explore', { book: book.slug, source: 'home-book-carousel' })}>
+                <BookCover {...book} size="collage" />
+                <p className="text-xs text-ink leading-snug mt-3 line-clamp-2">{book.title}</p>
+              </Link>}
             </div>
           )))}
         </div>
       </div>
-      <p id="home-book-shelf-help" className="text-center text-sm text-muted mt-5 px-6">
-        Pause to browse at your own pace. Swipe or use the arrow keys to explore the shelf.
-      </p>
+      <div className="mx-auto max-w-6xl px-6 mt-3 flex flex-wrap justify-between gap-3 text-sm">
+        <p id="home-book-shelf-help" className="text-muted">Swipe or use the arrow keys to browse.</p>
+        <Link to="/books/" className="text-gold-text underline underline-offset-4">View all books</Link>
+      </div>
     </section>
   );
 }

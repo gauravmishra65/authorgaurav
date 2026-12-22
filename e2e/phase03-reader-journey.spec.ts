@@ -20,6 +20,7 @@ for (const width of [320,375,390,430,768,1024,1440,1920]) {
       await page.goto(path);
       await expect(page.locator('main h1')).toHaveCount(1);
       if(path==='/start-here/') await expect(page.locator('main article')).toHaveCount(4);
+      if(path==='/books/' && width<768) await page.getByRole('button',{name:'Filters',exact:true}).click();
       if(path==='/books/') await expect(page.getByRole('group',{name:'Filter by interest'}).getByRole('button')).toHaveCount(7);
       if(path.includes('shadow-code-hindi')) await expect(page.getByText('Choose edition',{exact:true})).toBeVisible();
       if(path.startsWith('/where-to-buy')) await expect(page.locator('[data-purchase-book]')).toHaveCount(1);
@@ -50,7 +51,7 @@ test('filters combine, survive refresh, support Back and handle same-page nav',a
   await expect(interests.getByRole('button',{name:'Love & Relationships',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('group',{name:'Filter by language'}).getByRole('button',{name:'Hindi',exact:true}).click();
   await expect(page).toHaveURL(/language=Hindi/);
-  await expect(page.locator('main [role="status"]')).toHaveText('1 book');
+  await expect(page.locator('main [role="status"]')).toHaveText('1 book · Love & Relationships · Hindi');
   await page.reload();
   await expect(page.getByRole('group',{name:'Filter by language'}).getByRole('button',{name:'Hindi'})).toHaveAttribute('aria-pressed','true');
   await interests.getByRole('button',{name:'Upcoming',exact:true}).click();
@@ -61,7 +62,7 @@ test('filters combine, survive refresh, support Back and handle same-page nav',a
   await page.locator('header').getByRole('button',{name:'Books',exact:true}).click();
   await page.getByRole('menuitem',{name:'Upcoming Books',exact:true}).click();
   await expect(interests.getByRole('button',{name:'Upcoming',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('main [role="status"]')).toHaveText('2 books');
+  await expect(page.locator('main [role="status"]')).toHaveText('2 books · Upcoming');
   await page.goto('/books/?category=Career%20Development');
   await expect(interests.getByRole('button',{name:'Life & Growth',exact:true})).toHaveAttribute('aria-pressed','true');
 });

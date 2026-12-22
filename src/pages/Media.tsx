@@ -43,8 +43,8 @@ export default function Media() {
   const { data: photos, error: photosError } = useSupabaseData(fetchReaderPhotos, []);
   const bookstorePhotos = (photos ?? []).filter(photo => photo.kind === 'bookstore');
   useEffect(() => {
-    if (hash === '#bookstores' && (photos || photosError) && (books || error)) {
-      document.getElementById('bookstores')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (['#media-kit', '#media-assets', '#bookstores', '#media-contact'].includes(hash) && (photos || photosError) && (books || error)) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }, [hash, photos, photosError, books, error]);
   const currentRelease = books ? getLatestPublishedBook(books) : undefined;
@@ -73,6 +73,13 @@ export default function Media() {
         </div>
       </section>
 
+      <nav aria-label="Media sections" className="flex flex-wrap justify-center gap-x-6 gap-y-1 px-6 py-4 bg-cream text-gold-text text-sm">
+        <a href="#media-kit" className="py-3 underline underline-offset-4">Biography</a>
+        <a href="#media-assets" className="py-3 underline underline-offset-4">Photos &amp; covers</a>
+        {(bookstorePhotos.length > 0 || photosError) && <a href="#bookstores" className="py-3 underline underline-offset-4">Bookstore appearances</a>}
+        <a href="#media-contact" className="py-3 underline underline-offset-4">Media enquiries</a>
+      </nav>
+
       <Section id="media-kit">
         <SectionHeading eyebrow="Biography" title="Short, Medium, and Long" />
         <div className="max-w-2xl mx-auto space-y-8">
@@ -94,7 +101,7 @@ export default function Media() {
         </div>
       </Section>
 
-      <Section tone="cream">
+      <Section id="media-assets" tone="cream">
         <SectionHeading eyebrow="Assets" title="Photography & Book Covers" />
         <div className="max-w-3xl mx-auto grid gap-6 sm:grid-cols-2">
           <div className="rounded-md border border-gold/20 bg-ivory p-6 text-center">
@@ -213,15 +220,7 @@ export default function Media() {
         )}
       </Section>
 
-      <Section tone="cream">
-        <SectionHeading eyebrow="Coverage" title="Previous Interviews" />
-        <EmptyState
-          heading="No interviews published yet"
-          message="Interviews and media features will be added here as they are published."
-        />
-      </Section>
-
-      <Section tone="dark">
+      <Section id="media-contact" tone="dark">
         <SectionHeading eyebrow="Get in Touch" title="Media Enquiries" tone="dark" />
         <div className="text-center">
           <PrimaryButton to="/contact/?type=media">Contact for Media or Interview</PrimaryButton>

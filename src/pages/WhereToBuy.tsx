@@ -1,3 +1,5 @@
+import StorefrontFilter from '../components/StorefrontFilter';
+import { type PurchaseMarket } from '../lib/purchaseLinks';
 import { Link, useSearchParams } from 'react-router-dom';
 import Seo from '../components/Seo';
 import Section from '../components/Section';
@@ -30,6 +32,7 @@ export default function WhereToBuy() {
   const { data: photos, loading: storesLoading, error: storesError } = useSupabaseData(fetchReaderPhotos, []);
   const [params, setParams] = useSearchParams();
   const slug = params.get('book');
+  const market: PurchaseMarket = params.get('market') === 'India' ? 'India' : params.get('market') === 'Singapore' ? 'Singapore' : 'All';
   const selected = books?.find(book => book.slug === slug);
   const shownBooks = slug ? (selected ? [selected] : []) : (books ?? []).filter(book => getPurchaseOptions(book).length > 0);
   const locations = getBookstoreLocations((photos ?? []).filter(photo => !slug || photo.bookTitle === selected?.title));
@@ -59,6 +62,13 @@ export default function WhereToBuy() {
               <option value="">All books with retailer links</option>
               {(books ?? []).map(book => <option key={book.id} value={book.slug}>{book.title} — {book.language}</option>)}
             </select>
+            <p className="text-sm text-ink mt-5 mb-2">Shop by storefront</p>
+            <StorefrontFilter value={market} onChange={value => {
+              const next = new URLSearchParams(params);
+              if (value === 'All') next.delete('market'); else next.set('market', value);
+              setParams(next);
+            }} />
+            <p className="text-sm text-muted">These choices identify retailer websites. Delivery and stock depend on the retailer.</p>
           </div>
           {slug && !selected && <p role="status" className="text-center text-muted">This edition could not be found. <Link to="/where-to-buy/" className="underline text-gold-text">Browse all purchase options</Link>.</p>}
           {!slug && !shownBooks.length && <p role="status" className="text-center text-muted">Retailer links will be added when confirmed. <Link to="/books/" className="underline text-gold-text">Explore the books</Link>.</p>}
@@ -69,7 +79,7 @@ export default function WhereToBuy() {
                 <div className="min-w-0">
                   <p className="eyebrow text-gold-text mb-2">{book.language} · {getBookStatus(book).publicLabel}</p>
                   <h2 className="font-display text-2xl text-ink mb-5"><Link to={`/books/${book.slug}/`}>{book.title}</Link></h2>
-                  <BookPurchasePanel book={book} tone="light" className="text-ink" />
+                  <BookPurchasePanel book={book} market={market} tone="light" className="text-ink" />
                   <Link to={`/books/${book.slug}/`} className="inline-block text-sm text-gold-text underline underline-offset-4 mt-5 py-2">Explore the Book</Link>
                 </div>
               </article>

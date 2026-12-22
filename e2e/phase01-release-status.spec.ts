@@ -59,7 +59,7 @@ for (const width of [390, 1440]) {
       const latest = page.getByRole('region', { name: 'Latest Release', exact: true });
       await expect(latest.getByRole('heading')).toHaveText('Bhagavad Gita and Me');
       await expect(page.getByText('Featured Book · Fiction', { exact: true })).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Shadow Code is available in English and Hindi.');
+      await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Bhagavad Gita');
       await page.goto('/media/');
       await expect(page.getByText('Latest Release', { exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Bhagavad Gita and Me', exact: true })).toBeVisible();

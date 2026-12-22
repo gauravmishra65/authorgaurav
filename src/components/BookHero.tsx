@@ -44,7 +44,7 @@ export default function BookHero({ book, translationEdition, eyebrowOverride, ba
       {background}
       <div className="hairline-solid w-full opacity-30" />
       <div className="relative mx-auto max-w-5xl px-6 py-14">
-        <div className="grid items-center gap-12 md:grid-cols-[240px_1fr]">
+        <div className="grid items-start gap-8 md:gap-12 md:grid-cols-[240px_1fr]">
           <div className="flex flex-col items-center md:items-start gap-6">
             <div className={coverWrapperClassName}>
               <BookCover {...book} size="lg" priority />
@@ -86,7 +86,7 @@ export default function BookHero({ book, translationEdition, eyebrowOverride, ba
               </div>
             )}
 
-            <BookPurchasePanel book={book} className="mb-4" buttonClassName={purchaseButtonClassName} />
+            <BookPurchasePanel compact book={book} className="mb-4" buttonClassName={purchaseButtonClassName} />
 
             <div className="flex flex-wrap items-center gap-4 mb-4">
               <BookSample sampleUrl={book.sampleUrl} book={book.slug} />

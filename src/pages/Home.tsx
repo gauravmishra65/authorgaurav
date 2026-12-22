@@ -5,6 +5,7 @@ import EmailStrip from '../components/EmailStrip';
 import BlogPreview from '../components/BlogPreview';
 import HomeReaderReviews from '../components/HomeReaderReviews';
 import BookLaunchHero from '../components/BookLaunchHero';
+import BookCarousel from '../components/BookCarousel';
 import HomeSelectedBooks from '../components/HomeSelectedBooks';
 import SectionHeading from '../components/SectionHeading';
 import { fetchBooks } from '../lib/queries';
@@ -41,6 +42,7 @@ export default function Home() {
   const { data: books } = useSupabaseData(fetchBooks, []);
 
   const featuredBook = books ? getFeaturedBook(books) : undefined;
+  const companionBook = books?.find(book => book.slug === 'bhaghwat-geeta-eng' && book.id !== featuredBook?.id);
   const featuredTranslationEdition = featuredBook && books ? getTranslationEdition(featuredBook, books) : undefined;
 
   return (
@@ -53,26 +55,25 @@ export default function Home() {
 
       {/* HERO — a calm, editorial opening before the specific book promotion
           below, replacing what used to be only a screen-reader-only h1. */}
-      <section aria-labelledby="home-heading" className="bg-cream py-12 md:py-16 text-center">
+      <section aria-labelledby="home-heading" className="bg-cream py-6 md:py-10 text-center">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 id="home-heading" className="font-display text-3xl md:text-5xl text-ink mb-5 leading-tight">
-            Stories of suspense, love, faith and the choices that shape our lives.
+          <h1 id="home-heading" className="font-display text-3xl md:text-5xl text-ink mb-3 leading-tight">
+            Books by Gaurav Mishra
           </h1>
-          <p className="text-text/70 leading-relaxed text-lg mb-6 max-w-xl mx-auto">
-            Gaurav Mishra writes thrillers, contemporary fiction and spiritual books in Hindi and English.
+          <p className="text-text/70 leading-relaxed text-base md:text-lg mb-3 max-w-xl mx-auto">
+            Thrillers, contemporary fiction and spiritual books in Hindi and English.
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-4 mb-5">
+          <div className="flex flex-wrap justify-center items-center gap-4">
             <Link to="/books/" className="btn-caps btn-gold rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'Explore the Books' })}>Explore the Books</Link>
             <Link to="/start-here/" className="btn-caps btn-gold-outline rounded-xs px-6 py-3" onClick={() => trackEvent('homepage_cta_click', { label: 'Start Here' })}>Start Here</Link>
           </div>
-          <Link to="/reader-circle/" className="label-caps text-2xs text-gold-text hover:text-ink transition-colors" onClick={() => trackEvent('homepage_cta_click', { label: 'Join the Reader Circle' })}>
-            Join the Reader Circle
-          </Link>
         </div>
       </section>
 
       {/* Marketing priority remains independent of the latest dated publication. */}
-      {featuredBook && <BookLaunchHero book={featuredBook} translationEdition={featuredTranslationEdition} />}
+      {featuredBook && <BookLaunchHero book={featuredBook} companionBook={companionBook} translationEdition={featuredTranslationEdition} />}
+
+      {books && <BookCarousel books={books} />}
 
       {/* START HERE teaser — a lighter pointer to the full /start-here
           experience, not a reproduction of it. */}

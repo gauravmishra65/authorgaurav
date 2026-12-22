@@ -11,6 +11,7 @@ for(const width of [375,1440]){
    await page.goto('/books/');
    const titles=page.locator('main a.font-display');
    await expect(titles).toHaveText(['शैडो कोड','Offbeat Love','Shadow Code','Bhagavad Gita and Me']);
+   if (width < 768) await page.getByRole('button',{name:'Filters',exact:true}).click();
    await page.getByRole('button',{name:'English',exact:true}).click();
    await expect(titles).toHaveText(['Offbeat Love','Shadow Code','Bhagavad Gita and Me']);
    await expect(page.locator('main a[href="https://zero-account.com/"]')).toHaveCount(1);

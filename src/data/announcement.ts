@@ -8,6 +8,12 @@ export interface Announcement {
 }
 
 export function getBookAnnouncement(books: Book[]): Announcement | null {
+  const spotlight = books.find(book => book.slug === 'bhaghwat-geeta-eng');
+  if (spotlight) return {
+    message: 'Bhagavad Gita',
+    ctaLabel: 'Explore the Book',
+    ctaHref: `/books/${spotlight.slug}/`,
+  };
   const book = getCurrentMarketingBook(books);
   if (!book) return null;
   const translation = getTranslationEdition(book, books);

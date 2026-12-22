@@ -19,11 +19,11 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
     await expect(selected.locator('[data-book-slug]')).toHaveCount(4);
     await expect(page.getByRole('region', { name: 'Readers on the books' }).locator('figure')).toHaveCount(3);
     await expect(page.locator('main h1, main h2')).toHaveText([
-      'Stories of suspense, love, faith and the choices that shape our lives.', 'Shadow Code',
+      'Books by Gaurav Mishra', 'Shadow Code', 'Bhagavad Gita and Me', 'On the bookshelf',
       'Not sure where to begin?', 'Explore the Books', 'Readers on the books', 'From the Journal', 'Join the Reader Circle',
     ]);
     await expect(page.getByRole('region', { name: 'Latest Release', exact: true }).getByRole('heading')).toHaveText('Bhagavad Gita and Me');
-    await expect(page.getByRole('region', { name: 'Featured Book', exact: true }).getByRole('heading')).toHaveText('Shadow Code');
+    await expect(page.getByRole('region', { name: 'Featured Book', exact: true }).getByRole('heading')).toHaveText(['Shadow Code', 'Bhagavad Gita and Me']);
     await expect(page.locator('main [inert], main .carousel-track, main .carousel-track-ltr')).toHaveCount(0);
     const slugs = await selected.locator('[data-book-slug]').evaluateAll(items => items.map(item => item.getAttribute('data-book-slug')));
     expect(new Set(slugs).size).toBe(4);
@@ -33,6 +33,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('main img').evaluateAll(images => images.every(image => {
+      if (image.closest('.book-carousel')) return true;
       const rect = image.getBoundingClientRect();
       return rect.left >= 0 && rect.right <= innerWidth;
     }))).toBe(true);

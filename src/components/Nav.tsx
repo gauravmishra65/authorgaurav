@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import SocialLinks from './SocialLinks';
 import MobileNavigation from './MobileNavigation';
 import { readerGroups, readerGroupHref } from '../lib/readerDiscovery';
 import { samePath } from '../lib/url';
@@ -102,11 +101,12 @@ export default function Nav() {
   const isSecondaryActive = secondaryLinks.some((l) => samePath(location.pathname, l.to));
 
   return (
-    <header className={`sticky top-0 z-header transition-all duration-300 ${scrolled ? 'bg-charcoal/95 backdrop-blur-md shadow-[0_1px_0_0_rgba(184,138,68,0.25)]' : 'bg-charcoal/85 backdrop-blur-xs'}`}>
+    <header className={`sticky top-0 z-header transition-all duration-300 ${scrolled ? 'bg-ink/95 backdrop-blur-md shadow-[0_1px_0_0_rgba(184,138,68,0.25)]' : 'bg-ink/95 backdrop-blur-xs'}`}>
       <div className="hairline-solid w-full opacity-40" />
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
-        <Link to="/" className="flex items-center shrink-0 rounded-md bg-ivory px-2.5 py-1.5" aria-label="Gaurav Mishra, home">
-          <img src="/images/brand/logo-full.png" alt="Gaurav Mishra, authorgaurav.com" width={61} height={36} className="h-9 w-auto object-contain" />
+        <Link to="/" className="flex items-center gap-2.5 shrink-0 py-1.5" aria-label="Gaurav Mishra, home">
+          <img src="/images/brand/logo-full.png" alt="" width={41} height={24} className="h-7 w-auto object-contain rounded-sm bg-ivory p-0.5" />
+          <span className="font-display text-xl text-ivory whitespace-nowrap">Gaurav Mishra</span>
         </Link>
 
         <ul className="hidden xl:flex items-center gap-3 ml-3">
@@ -176,11 +176,10 @@ export default function Nav() {
         </ul>
 
         <div className="hidden xl:flex items-center gap-2.5">
-          <SocialLinks size={16} iconClassName="text-ivory/50 hover:text-gold-lt transition-colors" />
           <Link to={exploreCtaHref} className="btn-caps btn-gold rounded-xs px-3.5 py-2 whitespace-nowrap">{exploreCtaLabel}</Link>
         </div>
 
-        <button ref={toggleRef} className="xl:hidden text-ivory p-2 -mr-2" onClick={() => setMobileOpen((v) => !v)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen}>
+        <button ref={toggleRef} className="xl:hidden text-ivory min-h-11 min-w-11 p-2 -mr-2" onClick={() => setMobileOpen((v) => !v)} aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen}>
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>

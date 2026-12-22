@@ -14,7 +14,7 @@ interface BookCoverProps {
   imageHeight?: number;
   href?: string;
   external?: boolean;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'feature' | 'collage';
   /** Set for the one above-the-fold cover (e.g. the hero) so it isn't lazy-loaded. */
   priority?: boolean;
   /** Fires when the cover is clicked as a navigation link (not shown for a non-href cover). Used for click analytics — never changes navigation itself. */
@@ -34,6 +34,8 @@ const coverSizesAttr = {
   sm: '150px',
   md: '(min-width: 1024px) 200px, (min-width: 640px) 160px, 110px',
   lg: '240px',
+  feature: '(min-width: 768px) 140px, 100px',
+  collage: '(min-width: 768px) 104px, 80px',
 };
 
 function coverSrcSet(src: string): string | undefined {
@@ -46,6 +48,8 @@ const pixelSizes = {
   sm: { w: 150, h: 225 },
   md: { w: 200, h: 300 },
   lg: { w: 240, h: 360 },
+  feature: { w: 140, h: 210 },
+  collage: { w: 104, h: 156 },
 };
 
 export default function BookCover({
@@ -64,6 +68,8 @@ export default function BookCover({
     // before growing to its full size once the grid gives it more room.
     md: 'w-[110px] h-[165px] sm:w-[160px] sm:h-[240px] lg:w-[200px] lg:h-[300px]',
     lg: 'w-[240px] h-[360px]',
+    feature: 'w-[100px] h-[150px] md:w-[140px] md:h-[210px]',
+    collage: 'w-[80px] h-[120px] md:w-[104px] md:h-[156px]',
   };
 
   const inner = (

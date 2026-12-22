@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { getBookStatus } from '../lib/releaseStatus';
@@ -16,6 +16,7 @@ import { sortBooksByDisplayOrder } from '../lib/bookDisplayOrder';
 export default function Books() {
   const { data: books, loading, error } = useSupabaseData(fetchBooks, []);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const category = resolveReaderGroup(searchParams.get('category'));
   const query = searchParams.get('q') ?? '';
   const status = searchParams.get('status') === 'Upcoming' ? 'Upcoming' : 'All';
@@ -47,10 +48,10 @@ export default function Books() {
 
       <section className="bg-ink bg-grain text-ivory">
         <div className="hairline-solid w-full opacity-30" />
-        <div className="mx-auto max-w-5xl px-6 py-10 text-center">
-          <p className="eyebrow text-gold-lt mb-4">The Catalog</p>
-          <h1 className="font-display text-4xl md:text-5xl mb-4">Books by Gaurav Mishra</h1>
-          <p className="text-ivory/75 max-w-2xl mx-auto leading-relaxed mb-8">
+        <div className="mx-auto max-w-5xl px-6 py-6 md:py-10 text-center">
+          <p className="eyebrow text-gold-lt mb-2">The Catalog</p>
+          <h1 className="font-display text-3xl md:text-5xl mb-3">Books by Gaurav Mishra</h1>
+          <p className="text-ivory/75 max-w-2xl mx-auto leading-relaxed mb-4">
             Thrillers, contemporary fiction, spiritual books and reflective writing. Browse by interest, language or publication status.
           </p>
           <WhereToBuyButton source="books" />
@@ -61,13 +62,16 @@ export default function Books() {
       {error && <p className="py-16 text-center text-rose">Couldn't load books: {error}</p>}
 
       {books && (
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <div className="flex flex-col items-center gap-6 mb-12">
+        <section className="mx-auto max-w-6xl px-6 py-6 md:py-10">
+          <div className="flex flex-col items-center gap-3 mb-6">
             <BookSearch value={query} onChange={value => setFilter('q', value, true)} />
+            <button type="button" aria-expanded={filtersOpen} aria-controls="book-filters" onClick={() => setFiltersOpen(open => !open)} className="md:hidden min-h-11 px-4 py-2 border border-gold/40 rounded-sm text-gold-text">{filtersOpen ? 'Hide filters' : 'Filters'}</button>
+            <div id="book-filters" className={`${filtersOpen ? 'flex' : 'hidden'} md:flex flex-col items-center gap-3`}>
             <BookFilters label="Filter by interest" options={readerGroups} value={status === 'Upcoming' && category === 'All' ? 'Upcoming' : category} onChange={value => setFilter('category', value)} />
             <BookFilters label="Filter by language" options={['All', 'English', 'Hindi'] as const} value={language} onChange={value => setFilter('language', value)} />
+            </div>
             <div className="text-center text-sm text-muted">
-              <p role="status">{filtered.length} {filtered.length === 1 ? 'book' : 'books'}{status === 'Upcoming' && category !== 'All' ? ' · Upcoming' : ''}</p>
+              <p role="status">{filtered.length} {filtered.length === 1 ? 'book' : 'books'}{category !== 'All' ? ` · ${category}` : ''}{language !== 'All' ? ` · ${language}` : ''}{status === 'Upcoming' && category !== 'All' ? ' · Upcoming' : ''}</p>
               {(query || category !== 'All' || language !== 'All' || status !== 'All') && <button type="button" onClick={() => setSearchParams({})} className="text-gold-text underline underline-offset-4 p-2">Clear filters</button>}
             </div>
           </div>

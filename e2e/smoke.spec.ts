@@ -86,12 +86,18 @@ test('A Journey of Grace shows zero purchase links (no real retailer link exists
   await expect(buyLinks).toHaveCount(0);
 });
 
-test('Zero Account English uses the approved future date without a purchase claim', async ({ page }) => {
+test('Zero Account English follows the Book table future date without a purchase claim', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-22T12:00:00Z'));
+  const responsePromise = page.waitForResponse(response => response.url().includes('/rest/v1/authorgaurav_books?') && response.ok());
   await page.goto('/books/the-zero-account');
+  const rows = await (await responsePromise).json();
+  const book = rows.find((row: { slug: string }) => row.slug === 'the-zero-account');
+  expect(book.release_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(book.release_date > '2026-12-22').toBe(true);
+  const releaseDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(book.release_date + 'T00:00:00Z'));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zero Account');
   await expect(page.getByText('Coming Soon', { exact: true }).first()).toBeVisible();
-  await expect(page.locator('main').getByText('15 January 2027', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('main').getByText(releaseDate, { exact: true }).first()).toBeVisible();
   await expect(page).toHaveTitle(/Coming Soon/);
   await expect(page.locator('main a').filter({ hasText: /Buy Now|Pre-order/i })).toHaveCount(0);
 });
