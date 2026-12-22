@@ -1,6 +1,6 @@
 # Phases 04–06 — implementation and release review
 
-22 December 2026. Work branch: `phase-04-06-reader-growth`. This records implementation and pre-release verification. The owner subsequently approved push and deployment, a real email test, and corrected Zero Account English's release date to 15 January 2027. Follow-up actions are recorded in the [release report](phase-04-06-release-report.md). The rollback production baseline is Phase 03, `4c7776217512b0417f823b941f69a60a91a2c2b8`.
+22 December 2026. **Phases 04–06 are deployed**, application commit `45605996f87f115f75e57c7fe81ea977f6e57cd4`; [GitHub Pages run 155 succeeded](https://github.com/gauravmishra65/authorgaurav/actions/runs/51060248730). The owner also approved a real email test and corrected Zero Account English's release date to 15 January 2027. Final verification and pending operational items are recorded in the [release report](phase-04-06-release-report.md). The rollback production baseline is Phase 03, `4c7776217512b0417f823b941f69a60a91a2c2b8`.
 
 ## Delivered
 
@@ -22,7 +22,7 @@ Two original evergreen articles, a site update and a newsletter are ready for au
 | Phase 05 | Phase 04 `55c2419` | `Phase-05`, `rollback/phase-05` |
 | Phase 06 | Phase 05 `14620dd` | `Phase-06`, `rollback/phase-06` |
 
-The rollback references were verified before release. The [public content backup](../backups/phase-04-public-content-before.json) contains 15 Book rows and three Journal rows, without subscriber data. A subsequent owner-approved correction changed only Zero Account English's release date; both editions were backed up separately first. Rollback of code does not undo database edits or search-engine submission receipts.
+The rollback references were verified and pushed with the approved release. The [public content backup](../backups/phase-04-public-content-before.json) contains 15 Book rows and three Journal rows, without subscriber data. A subsequent owner-approved correction changed only Zero Account English's release date; both editions were backed up separately first. Rollback of code does not undo database edits or search-engine submission receipts.
 
 ## Verification
 
@@ -31,14 +31,14 @@ The rollback references were verified before release. The [public content backup
 | Clean install from updated lockfile | Passed; 0 reported dependency vulnerabilities |
 | Typecheck and lint | Passed |
 | Unit tests | 66 passed |
-| Browser regression coverage | All 271 distinct tests covered by passing results; details below |
+| Browser regression coverage | All 271 passed in the final GitHub release run |
 | Production-build interaction/loading tests | 15 passed |
 | Accessibility scan | 30 routes; 0 critical, serious, moderate or minor axe findings |
 | Build/prerender | Passed; 40 public routes |
 | Built links | 40 pages; 0 failures, 0 warnings |
 | Built search metadata | 40 pages; 0 failures, 0 warnings |
 | Public content validator | 15 books, 3 articles; 0 failures, 6 warnings |
-| Live production SEO baseline | 40 pages; 0 failures, 14 existing warnings; the new build resolves these warnings |
+| Live production SEO after deployment | 40 pages; 0 failures, 0 warnings; the earlier baseline had 14 warnings |
 | Live release-status audit | Initially found one mismatch; after the owner's date correction, all 15 books pass with 0 issues |
 
 The first full browser run passed 255 tests and failed 16 old exact-title expectations after the intentional Phase 05 shortening. The test now uses explicit revised editorial titles, independently of the implementation helper. All 41 release-status regression tests then passed, covering all 16 earlier failures. The tests for future releases, schema dates, punctuation and purchase availability remain intact. No failed application behavior was waived.
@@ -82,6 +82,6 @@ Evidence: [Lighthouse results](../../phase-04-06-evidence/lighthouse/summary.jso
 2. Six content warnings remain: one duplicate Paperback/Amazon destination for The Friend You Keep (already consolidated in the interface); three missing stored SEO-field sets (safe descriptions/titles are generated); two duplicate bookstore captions requiring author knowledge of branch names. These are not broken internal links.
 3. The owner authorized a real signup/delivery test. The endpoint returned HTTP 200, `status=duplicate`, `providerStatus=skipped`: the address was already registered and the configured function has no Brevo API key. Email delivery and unsubscribe verification require connecting the owner's email service first. No sample was invented for an interest without one; the supplied Offbeat Love sample remains externally unverified by the web-fetch service. Print-resolution assets require author-supplied files.
 4. Author review/publication remains necessary for the new Journal and newsletter drafts. Advertising still needs account/billing, budget and platform conversion setup before any activation.
-5. **Push and deployment were explicitly approved by the owner.** Deployment success and subsequent production verification must be recorded in the release report. The local-build QA alone does not certify a production release.
+5. **Push and deployment completed with explicit owner approval.** The release report records the successful workflow, 14 passing live browser checks, correct static release metadata and eight accepted IndexNow submissions. Production field INP still requires real-user data.
 
 The local implementation and review are complete with the specific operational exceptions above. Do not claim verified email delivery, field INP, guaranteed indexing or live campaigns.

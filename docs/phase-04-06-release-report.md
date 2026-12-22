@@ -29,4 +29,25 @@ Google and Bing successfully discovered 40 sitemap URLs. The separate mistaken G
 
 ## Deployment
 
-Deployment is authorized and will use the existing GitHub Pages workflow on `main`, which runs typecheck, lint, unit/browser tests, content checks, build, link/SEO validation and production-loading tests before publishing. No force push is permitted. Deployment outcome and live verification will be appended after completion.
+**Deployed successfully:** application commit `45605996f87f115f75e57c7fe81ea977f6e57cd4`, [GitHub Pages run 155](https://github.com/gauravmishra65/authorgaurav/actions/runs/51060248730), 22 December 2026. The push to `main` was a fast-forward. The work branch and all Phase 04, 05 and 06 rollback tags/branches were pushed together; no force push was used.
+
+GitHub's release checks passed on this commit: clean install, typecheck, lint, **66 unit tests**, **271 browser tests**, content validation, 40-route prerender build, built links/SEO, and **15 production-loading tests**. The browser suite passed in a single final CI run. Content validation retains six documented warnings, with no failures.
+
+Post-deployment checks:
+
+| Check | Result |
+|---|---|
+| Live production SEO | 40 pages; **0 failures, 0 warnings** |
+| Live mobile/desktop journeys | **14 checks passed**, at 390 and 1440 pixels, with no page errors or overflow |
+| Zero Account English static HTML | HTTP 200; title `Zero Account | Gaurav Mishra | Coming Soon`; Book `datePublished=2027-01-15` |
+| Zero Account Hindi | Published, 30 October 2026; unchanged |
+| Reader Circle confirmation | Romance recommendation works; noindex present; returning to Journal restores index/follow |
+| Media downloads | Biography and latest-book information downloads verified |
+| Live release audit after approved date change | 15 books; **0 issues** |
+| IndexNow | Eight newly updated live URLs accepted, HTTP 200 |
+
+IndexNow received Reader Circle, Media, Readers, Journal, Zero Account English, Privacy Policy, Writing love across two worlds, and Vishnu Sahasranama in daily life. No draft or confirmation-page URL was submitted. Acceptance is a submission receipt, not an indexing or ranking guarantee.
+
+Live browser and raw-HTML evidence are in the adjacent output directory: [journey results](../../phase-04-06-evidence/live/check-results.json), [static release check](../../phase-04-06-evidence/live/static-release-check.json). The raw-HTML check at 12:49:20 UTC confirms the corrected date is present before JavaScript executes. An initial quick regex did not match the title element's markup; a DOM-based check verified the title and structured Book object successfully.
+
+Website release work is complete. Email service connection, real message receipt/unsubscribe verification, Journal publication approval, and mistaken-sitemap cleanup approval remain separate pending items. No newsletter or advertising campaign was sent or activated.
