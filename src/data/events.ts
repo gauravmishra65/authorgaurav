@@ -7,6 +7,7 @@ export interface AuthorEvent {
   title: string;
   description: string;
   eventDate: string;
+  endDate?: string;
   eventTime?: string;
   timezone?: string;
   location?: string;

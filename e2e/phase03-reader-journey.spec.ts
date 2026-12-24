@@ -19,7 +19,10 @@ for (const width of [320,375,390,430,768,1024,1440,1920]) {
     for (const path of ['/start-here/','/books/','/books/shadow-code-hindi/','/where-to-buy/?book=the-shadow-code']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toHaveCount(1);
-      if(path==='/start-here/') await expect(page.locator('main article')).toHaveCount(4);
+      if(path==='/start-here/') {
+        await expect(page.getByRole('region',{name:'Choose a reading mood'}).locator('article')).toHaveCount(4);
+        await expect(page.locator('[data-latest-book]')).toHaveCount(4);
+      }
       if(path==='/books/' && width<768) await page.getByRole('button',{name:'Filters',exact:true}).click();
       if(path==='/books/') await expect(page.getByRole('group',{name:'Filter by interest'}).getByRole('button')).toHaveCount(7);
       if(path.includes('shadow-code-hindi')) await expect(page.getByText('Choose edition',{exact:true})).toBeVisible();

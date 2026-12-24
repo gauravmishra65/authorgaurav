@@ -3,6 +3,8 @@ import EventCard from '../components/EventCard';
 import EmptyState from '../components/EmptyState';
 import EmailStrip from '../components/EmailStrip';
 import Divider from '../components/Divider';
+import BookFairAnnouncement from '../components/BookFairAnnouncement';
+import { bookFairAppearance, isBookFairUpcoming } from '../data/bookFair';
 import { buildEventStructuredData } from '../components/EventStructuredData';
 import { fetchEvents, fetchReaderPhotos } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
@@ -15,7 +17,8 @@ export default function Events() {
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = events?.filter((e) => e.eventDate >= today) ?? [];
   const past = events?.filter((e) => e.eventDate < today) ?? [];
-  const jsonLd = buildEventStructuredData(upcoming);
+  const bookFairUpcoming = isBookFairUpcoming();
+  const jsonLd = buildEventStructuredData([...upcoming, ...(bookFairUpcoming ? [bookFairAppearance] : [])]);
 
   return (
     <>
@@ -37,20 +40,21 @@ export default function Events() {
         </div>
       </section>
 
+      <BookFairAnnouncement details />
       <section className="mx-auto max-w-5xl px-6 py-16">
         {loading && <p className="text-center text-muted">Loading events…</p>}
         {error && <p className="text-center text-rose">Couldn't load events: {error}</p>}
 
         {!loading && !error && (
           <>
-            <p className="eyebrow text-gold-text mb-6 text-center">Upcoming</p>
+            <p className="eyebrow text-gold-text mb-6 text-center">{bookFairUpcoming ? 'More appearances' : 'Upcoming'}</p>
             {upcoming.length > 0 ? (
               <div className="grid gap-6 md:grid-cols-2 mb-16">
                 {upcoming.map((event) => <EventCard key={event.id} event={event} />)}
               </div>
             ) : (
               <EmptyState
-                heading="No public events are currently scheduled"
+                heading={bookFairUpcoming ? 'More dates will be announced' : 'No public events are currently scheduled'}
                 message="Join the Reader Circle for future announcements."
                 className="mb-16"
               />

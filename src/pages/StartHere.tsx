@@ -6,6 +6,7 @@ import { readerPaths, getPathRecommendation, readerGroupHref } from '../lib/read
 import Seo from '../components/Seo';
 import BookCover from '../components/BookCover';
 import NewsletterForm from '../components/NewsletterForm';
+import StartHereLatestBooks from '../components/StartHereLatestBooks';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { trackEvent } from '../lib/analytics';
@@ -15,19 +16,21 @@ export default function StartHere() {
   useEffect(() => { trackEvent('start_here_view'); }, []);
   return (
     <>
-      <Seo title="Start Here: New Reader's Guide | Gaurav Mishra" description="Choose a reading mood: suspense, relationships, faith or personal growth. Find a starting book and explore Gaurav Mishra’s English and Hindi editions." path="/start-here" />
+      <Seo title="Start Here: New Reader's Guide | Gaurav Mishra" description="Explore Gaurav Mishra’s four latest published books with short summaries, then choose a reading mood: suspense, relationships, faith or personal growth." path="/start-here" />
       <section className="bg-ink bg-grain text-ivory">
         <div className="hairline-solid w-full opacity-30" />
         <div className="mx-auto max-w-4xl px-6 py-20 text-center">
           <p className="eyebrow text-gold-lt mb-4">New Here?</p>
           <h1 className="font-display text-4xl md:text-5xl mb-4">Where should you start?</h1>
-          <p className="text-ivory/75 max-w-2xl mx-auto leading-relaxed">Different books suit different moods. Choose what you feel like reading today.</p>
+          <p className="text-ivory/75 max-w-2xl mx-auto leading-relaxed">Begin with the latest books, or find a story that speaks to your mood.</p>
         </div>
       </section>
       {loading && <p className="py-16 text-center text-muted">Loading…</p>}
       {error && <p className="py-16 text-center text-rose">Couldn't load books. Please try again shortly.</p>}
+      {books && <StartHereLatestBooks books={books} />}
       {books && (
         <section aria-label="Choose a reading mood" className="mx-auto max-w-6xl px-6 py-16">
+          <div className="text-center mb-10"><p className="eyebrow text-gold-text mb-3">Follow your curiosity</p><h2 className="font-display text-3xl md:text-4xl text-ink">Or choose a reading mood.</h2></div>
           <div className="grid gap-8 md:grid-cols-2">
             {readerPaths.map(path => {
               const book = getPathRecommendation(books, path);

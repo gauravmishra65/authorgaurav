@@ -15,6 +15,7 @@ export function buildEventStructuredData(events: AuthorEvent[]): Record<string, 
       name: event.title,
       description: event.description,
       startDate: event.eventDate,
+      ...(event.endDate ? { endDate: event.endDate } : {}),
       eventAttendanceMode: event.mode === 'Online'
         ? 'https://schema.org/OnlineEventAttendanceMode'
         : event.mode === 'Hybrid'

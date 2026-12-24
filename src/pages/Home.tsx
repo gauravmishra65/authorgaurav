@@ -6,6 +6,7 @@ import BookCarousel from '../components/BookCarousel';
 import HomeReadingPaths from '../components/HomeReadingPaths';
 import HomeAuthor from '../components/HomeAuthor';
 import HomeNewsletter from '../components/HomeNewsletter';
+import BookFairAnnouncement from '../components/BookFairAnnouncement';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { buildPersonStructuredData } from '../components/PersonStructuredData';
@@ -21,6 +22,7 @@ export default function Home() {
   return <div className="home-editorial">
     <Seo title="Gaurav Mishra | Author of Shadow Code, Offbeat Love and Spiritual Books" description="Explore books by Gaurav Mishra, including the techno-financial thriller Shadow Code, contemporary fiction and accessible spiritual books in Hindi and English." jsonLd={{ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: 'Gaurav Mishra', url: `${SITE_URL}/` }, buildPersonStructuredData()] }} />
     <HomeHero primaryBook={primaryBook} secondaryBook={secondaryBook} isLatestRelease={Boolean(latestBook)} loading={loading} />
+    <BookFairAnnouncement />
     {books && <BookCarousel books={books} />}
     <HomeReadingPaths />
     <HomeAuthor />

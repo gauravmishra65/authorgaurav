@@ -1,0 +1,67 @@
+/* Recent books and the January author appearance share the editorial palette. */
+.start-latest { padding-block: 64px 12px; color: var(--editorial-ink); font-family: var(--editorial-body); }
+.start-latest-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin-bottom: 32px; }
+.start-latest-heading h2 { font: 500 clamp(2.25rem, 4vw, 3.25rem)/1.08 var(--editorial-display); letter-spacing: -.025em; margin-top: 10px; }
+.start-latest-heading > p { max-width: 30ch; color: var(--editorial-muted); line-height: 1.7; font-size: .9375rem; }
+.start-latest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
+.start-latest-book { display: flex; align-items: flex-start; gap: 24px; min-width: 0; padding-block: 32px; border-top: 1px solid var(--editorial-line); }
+.start-latest-cover { flex-shrink: 0; }
+.start-latest-cover .book-tilt { border-radius: 0; }
+.start-latest-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.start-latest-meta { font-size: .75rem; line-height: 1.7; color: var(--editorial-brass); margin-bottom: 12px; }
+.start-latest-meta > span { padding-inline: 4px; }
+.start-latest-copy h3 { font: 500 1.8rem/1.12 var(--editorial-display); margin-bottom: 14px; overflow-wrap: anywhere; }
+.start-latest-summary { color: var(--editorial-muted); font-size: .9375rem; line-height: 1.8; margin-bottom: 16px; }
+.start-latest [lang='hi'] { font-family: var(--font-devanagari-serif); line-height: 1.8; }
+.start-latest h3[lang='hi'] { font-size: 1.375rem; line-height: 1.6; }
+.start-latest :focus-visible, .book-fair-announcement :focus-visible { outline: 2px solid var(--editorial-brass); outline-offset: 4px; }
+.book-fair-announcement, .home-editorial > section.book-fair-announcement { padding-block: 32px; border-block: 1px solid var(--editorial-line); background: var(--editorial-sage); color: var(--editorial-ink); font-family: var(--editorial-body); }
+.book-fair-grid { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 36px; }
+.book-fair-date { display: flex; flex-direction: column; text-align: center; gap: 5px; padding-right: 28px; border-right: 1px solid #bfc4b2; }
+.book-fair-date span { font-size: .75rem; line-height: 1.6; white-space: nowrap; }
+.book-fair-date strong { font: 500 2.75rem/1.1 var(--editorial-display); white-space: nowrap; }
+.book-fair-copy h2 { font: 500 clamp(1.8rem, 3vw, 2.5rem)/1.15 var(--editorial-display); margin-block: 8px 10px; }
+.book-fair-copy .editorial-kicker { color: #735125; }
+.book-fair-stalls { font-size: 1rem; line-height: 1.6; }
+.book-fair-venue { display: flex; align-items: center; gap: 6px; font-size: .8125rem; line-height: 1.7; color: var(--editorial-muted); margin-top: 6px; }
+.book-fair-venue svg { flex-shrink: 0; }
+.book-fair-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.book-fair-actions .editorial-link { border-color: #bfc4b2; }
+.book-fair-announcement.is-detailed { padding-block: 56px; }
+.book-fair-details { max-width: 55ch; color: var(--editorial-muted); font-size: .9375rem; line-height: 1.8; margin-top: 18px; }
+@media (max-width: 999px) {
+  .start-latest-grid { column-gap: 28px; }
+  .start-latest-book { gap: 18px; }
+  .book-fair-grid { grid-template-columns: 100px minmax(0, 1fr); gap: 24px; }
+  .book-fair-actions { grid-column: 2; }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .start-latest-book { flex-direction: column; }
+}
+@media (max-width: 699px) {
+  .start-latest { padding-top: 40px; }
+  .start-latest-heading { display: block; margin-bottom: 24px; }
+  .start-latest-heading > p { margin-top: 16px; max-width: none; }
+  .start-latest-grid { grid-template-columns: minmax(0, 1fr); }
+  .start-latest-book { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px 20px; padding-block: 28px; }
+  .start-latest-copy { display: contents; }
+  .start-latest-cover { grid-column: 1; grid-row: 1 / 3; }
+  .start-latest-meta, .start-latest-copy h3 { grid-column: 2; margin: 0; }
+  .start-latest-copy h3 { align-self: start; font-size: 1.65rem; }
+  .start-latest h3[lang='hi'] { font-size: 1.25rem; }
+  .start-latest-summary { grid-column: 1 / -1; margin: 6px 0 0; }
+  .start-latest-copy > a { grid-column: 1 / -1; justify-self: start; }
+  .book-fair-grid { grid-template-columns: 68px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .book-fair-date { padding: 0; border: 0; gap: 6px; }
+  .book-fair-date span { white-space: normal; font-size: .6875rem; }
+  .book-fair-date strong { font-size: 2.25rem; }
+  .book-fair-copy { padding-left: 18px; border-left: 1px solid #bfc4b2; }
+  .book-fair-copy .editorial-kicker { font-size: .75rem; letter-spacing: .06em; }
+  .book-fair-copy h2 { font-size: 1.9rem; }
+  .book-fair-stalls { font-size: .9375rem; }
+  .book-fair-venue { align-items: flex-start; }
+  .book-fair-venue svg { margin-top: 4px; }
+  .book-fair-actions { grid-column: 1 / -1; padding-top: 4px; }
+  .book-fair-actions .editorial-button { gap: 12px; padding-inline: 16px; }
+  .book-fair-announcement.is-detailed { padding-block: 36px; }
+}

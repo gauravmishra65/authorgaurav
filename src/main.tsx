@@ -8,6 +8,7 @@ import './editorial-fonts.css';
 import './index.css';
 import './editorial.css';
 import './home-sections.css';
+import './reader-updates.css';
 
 currentCampaign();
 const root = document.getElementById('root')!;

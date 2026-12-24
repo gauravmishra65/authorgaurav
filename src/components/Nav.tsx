@@ -9,6 +9,7 @@ const primaryLinks = [
   { label: 'Start here', to: '/start-here/' },
   { label: 'Journal', to: '/blog/' },
   { label: 'About', to: '/about/' },
+  { label: 'Gaurav Jyothish', to: '/gaurav-jyotish/' },
 ];
 const secondaryLinks = [
   { label: 'Readers', to: '/readers/' },
@@ -16,7 +17,6 @@ const secondaryLinks = [
   { label: 'Where to buy', to: '/where-to-buy/' },
   { label: 'News', to: '/news/' },
   { label: 'Events', to: '/events/' },
-  { label: 'Gaurav Jyotish', to: '/gaurav-jyotish/' },
   { label: 'Contact', to: '/contact/' },
 ];
 const booksMenuLinks = [
@@ -40,7 +40,7 @@ export default function Nav() {
   }
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1100px)');
+    const desktop = window.matchMedia('(min-width: 1200px)');
     const onResize = () => { if (desktop.matches) setMobileOpen(false); else setOpenDropdown(null); };
     desktop.addEventListener('change', onResize);
     return () => desktop.removeEventListener('change', onResize);
@@ -68,7 +68,10 @@ export default function Nav() {
 
   return <header className="site-header">
     <nav className="site-nav editorial-container" aria-label="Main navigation">
-      <Link to="/" className="site-wordmark" aria-label="Gaurav Mishra, home"><span>Gaurav Mishra<span className="site-wordmark-dot">.</span></span><small>Author · Storyteller</small></Link>
+      <Link to="/" className="site-wordmark" aria-label="Gaurav Mishra, home">
+        <img className="site-brand-mark" src="/images/brand/cat-mark.png" alt="" width="231" height="424" />
+        <span className="site-wordmark-copy"><span className="site-wordmark-name">Gaurav Mishra<span className="site-wordmark-dot">.</span></span><small>Author · Storyteller</small></span>
+      </Link>
       <ul className="site-nav-links">
         <li className="site-nav-disclosure" ref={booksRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenDropdown(null); }}>
           <button type="button" className="site-nav-item" aria-expanded={openDropdown === 'books'} aria-controls="site-books-links" aria-current={location.pathname.startsWith('/books') ? 'page' : undefined} onClick={() => setOpenDropdown(value => value === 'books' ? null : 'books')}>Books <ChevronDown size={14} aria-hidden="true" /></button>

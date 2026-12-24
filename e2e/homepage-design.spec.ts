@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/rest/v1/authorgaurav_analytics_events*', route => route.fulfill({ status: 201, body: '' }));
 });
 
-for (const width of [320, 768, 1024, 1099]) {
+for (const width of [320, 768, 1024, 1199]) {
   test(`mobile menu traps focus, closes and restores scrolling at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
@@ -34,7 +34,7 @@ for (const width of [320, 768, 1024, 1099]) {
   });
 }
 
-for (const width of [1100, 1440]) {
+for (const width of [1200, 1440]) {
   test(`desktop disclosure supports keyboard dismissal and preserves destinations at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
