@@ -60,8 +60,11 @@ for (const width of [390, 1440]) {
       await expect(latest.getByRole('heading')).toHaveText('Bhagavad Gita and Me');
       await expect(latest.getByText('The latest release', { exact: true })).toBeVisible();
       await expect(page.locator('.home-hero-secondary')).toContainText('Shadow Code');
-      await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Bhagavad Gita');
+      const announcement = page.getByRole('region', { name: 'Site announcement' });
+      await expect(announcement).toContainText('World Book Fair');
+      await expect(announcement.getByRole('link')).toHaveAttribute('href', '/events/#world-book-fair-2027');
       await page.goto('/media/');
+      await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Bhagavad Gita');
       await expect(page.getByText('Latest Release', { exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Bhagavad Gita and Me', exact: true })).toBeVisible();
       await expect(page.getByText('Current Release', { exact: true })).toHaveCount(0);

@@ -18,6 +18,34 @@
 .site-announcement { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 10px; row-gap: 2px; padding: 8px 20px; background: var(--editorial-ink); color: var(--editorial-paper); font: 400 .875rem/1.6 var(--editorial-body); text-align: center; }
 .site-announcement a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #83918d; }
 .site-announcement svg { flex-shrink: 0; }
+.site-announcement.site-announcement--book-fair { padding: 0 20px; border-bottom: 1px solid #a6844e; }
+.book-fair-ribbon-shell { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 1280px; }
+.site-announcement .book-fair-ribbon { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title details cta"; gap: 12px 24px; flex: 1; min-width: 0; min-height: 56px; padding-block: 10px; text-decoration: none; }
+.book-fair-ribbon-title { grid-area: title; display: flex; align-items: center; justify-content: center; gap: 9px; color: #e2bc79; font-weight: 600; }
+.book-fair-ribbon-details { grid-area: details; min-width: 0; overflow: hidden; text-align: left; }
+.book-fair-ribbon-track { display: flex; width: max-content; animation: book-fair-scroll 30s linear infinite; }
+.book-fair-ribbon-copy { display: inline-flex; align-items: center; gap: 18px; flex-shrink: 0; padding-inline-end: 48px; white-space: nowrap; }
+.book-fair-ribbon-shell[data-motion-paused="true"] .book-fair-ribbon-track,
+.book-fair-ribbon-shell:hover .book-fair-ribbon-track,
+.book-fair-ribbon:focus .book-fair-ribbon-track { animation-play-state: paused; }
+.book-fair-ribbon-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid #83918d; border-radius: 50%; color: #e2bc79; background: transparent; cursor: pointer; }
+.book-fair-ribbon-toggle:hover { background: #29444f; }
+.site-announcement .book-fair-ribbon-toggle svg { display: block; }
+@keyframes book-fair-scroll { to { transform: translateX(-33.333333%); } }
+@media (prefers-reduced-motion: reduce) {
+  .book-fair-ribbon-track { width: auto; animation: none; }
+  .book-fair-ribbon-copy { width: 100%; min-width: 0; flex-wrap: wrap; justify-content: center; gap: 2px 18px; padding: 0; white-space: normal; }
+  .book-fair-ribbon-copy:not(:first-child), .book-fair-ribbon-toggle { display: none; }
+}
+.book-fair-ribbon-details strong { font-weight: 500; }
+.book-fair-ribbon-date { color: #e2bc79; white-space: nowrap; }
+.book-fair-ribbon-cta { grid-area: cta; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #83918d; }
+.book-fair-ribbon:hover .book-fair-ribbon-cta { color: #e2bc79; text-decoration-color: currentColor; }
+@media (max-width: 999px) {
+  .site-announcement .book-fair-ribbon { grid-template-columns: 1fr auto; grid-template-areas: "title cta" "details details"; max-width: 640px; gap: 4px 18px; padding-block: 10px; }
+  .book-fair-ribbon-title { justify-content: flex-start; }
+  .book-fair-ribbon-shell { max-width: 640px; }
+}
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--editorial-paper); color: var(--editorial-ink); border-bottom: 1px solid var(--editorial-line); font-family: var(--editorial-body); }
 .site-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 24px; }
 .site-wordmark { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; color: var(--editorial-ink); text-decoration: none; }
@@ -104,6 +132,10 @@ main section[id], #main-content { scroll-margin-top: 120px; }
   .site-announcement { font-size: .875rem; padding: 8px 18px; column-gap: 7px; }
   .site-announcement > a { max-width: 100%; }
   .site-announcement svg { display: none; }
+  .site-announcement.site-announcement--book-fair { padding-inline: 18px; }
+  .site-announcement .book-fair-ribbon { gap: 5px 12px; }
+  .book-fair-ribbon-title { font-size: .875rem; }
+  .book-fair-ribbon-details { font-size: .8125rem; column-gap: 10px; }
   .home-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 36px; }
   .home-hero h1 { font-size: clamp(3rem, 14vw, 4.1rem); margin: 18px 0 22px; }
   .home-hero .editorial-kicker { font-size: .8125rem; letter-spacing: .09em; }
