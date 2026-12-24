@@ -22,9 +22,13 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
     await expect(shelf.getByRole('link', { name: 'View all books', exact: true })).toHaveAttribute('href', '/books/');
     await expect(page.getByRole('region', { name: 'After the last page.' }).locator('figure')).toHaveCount(3);
     await expect(page.locator('main h1, main h2')).toHaveText([
-      'Many worlds.One curiousmind.', 'Bhagavad Gita and Me', 'Find your next world.',
+      'Many worlds.One curiousmind.', 'Bhagavad Gita and Me', 'Book Signing & Launch', 'Find your next world.',
       'What draws you in?', 'Curiosity doesn’tstay in one lane.', 'After the last page.', 'Between the books.', 'A letter,now and then.',
     ]);
+    const appearance = page.getByRole('region', { name: 'Book Signing & Launch', exact: true });
+    await expect(appearance).toContainText('16–18');
+    await expect(appearance).toContainText('Notion Press & Pan India stalls');
+    await expect(appearance.getByRole('link', { name: 'Plan your visit', exact: true })).toHaveAttribute('href', '/events/#world-book-fair-2027');
     const latest = page.getByRole('article', { name: 'Bhagavad Gita and Me', exact: true });
     await expect(latest.getByText('The latest release', { exact: true })).toBeVisible();
     await expect(page.locator('.home-hero-secondary')).toContainText('Shadow Code');
