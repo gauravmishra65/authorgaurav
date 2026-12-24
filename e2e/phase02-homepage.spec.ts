@@ -15,18 +15,23 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
   test(`homepage hierarchy, unique content and fitting covers at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
-    const selected = page.getByRole('region', { name: 'Explore the Books', exact: true });
-    await expect(selected.locator('[data-book-slug]')).toHaveCount(4);
+    const shelf = page.getByRole('region', { name: 'Book collage', exact: true });
+    await expect(shelf.locator('[data-book-slug]')).toHaveCount(books.length);
+    await expect(page.locator('#selected-books-heading')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Book collage', exact: true })).toHaveCount(1);
+    await expect(shelf.getByRole('link', { name: 'View all books', exact: true })).toHaveAttribute('href', '/books/');
     await expect(page.getByRole('region', { name: 'Readers on the books' }).locator('figure')).toHaveCount(3);
     await expect(page.locator('main h1, main h2')).toHaveText([
       'Books by Gaurav Mishra', 'Shadow Code', 'Bhagavad Gita and Me', 'On the bookshelf',
-      'Not sure where to begin?', 'Explore the Books', 'Readers on the books', 'From the Journal', 'Join the Reader Circle',
+      'Not sure where to begin?', 'Readers on the books', 'From the Journal', 'Join the Reader Circle',
     ]);
-    await expect(page.getByRole('region', { name: 'Latest Release', exact: true }).getByRole('heading')).toHaveText('Bhagavad Gita and Me');
+    const latest = page.getByRole('article', { name: 'Bhagavad Gita and Me', exact: true });
+    await expect(latest.getByText(/^Latest Release ·/)).toBeVisible();
+    await expect(latest.getByText('20 November 2026', { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Featured Book', exact: true }).getByRole('heading')).toHaveText(['Shadow Code', 'Bhagavad Gita and Me']);
     await expect(page.locator('main [inert], main .carousel-track, main .carousel-track-ltr')).toHaveCount(0);
-    const slugs = await selected.locator('[data-book-slug]').evaluateAll(items => items.map(item => item.getAttribute('data-book-slug')));
-    expect(new Set(slugs).size).toBe(4);
+    const slugs = await shelf.locator('[data-book-slug]').evaluateAll(items => items.map(item => item.getAttribute('data-book-slug')));
+    expect(new Set(slugs).size).toBe(books.length);
     const quotes = await page.locator('main blockquote').allTextContents();
     expect(new Set(quotes).size).toBe(quotes.length);
     await expect(page.locator('form')).toHaveCount(1);
@@ -72,4 +77,15 @@ test('signup still uses the existing endpoint and homepage source without a live
   await expect.poll(() => submitted?.source).toBe('homepage-reader-circle');
   expect(submitted?.email).toBe('phase02@example.test');
   expect(submitted?.consent).toBe(true);
+});
+
+
+test('a newly released book replaces the previous latest release without restoring the duplicate shelf', async ({ page }) => {
+  const updated = books.map((row: { slug: string; release_date: string | null }) => row.slug === 'offbeat-love' ? { ...row, release_date: '2026-12-20' } : row);
+  await page.route('**/rest/v1/authorgaurav_books?*', route => route.fulfill({ json: updated }));
+  await page.goto('/');
+  const featured = page.getByRole('region', { name: 'Featured Book', exact: true });
+  await expect(featured.getByRole('article', { name: 'Offbeat Love', exact: true }).getByText(/^Latest Release ·/)).toBeVisible();
+  await expect(featured.getByRole('article', { name: 'Shadow Code', exact: true }).getByText(/^Featured Book ·/)).toBeVisible();
+  await expect(page.locator('#selected-books-heading')).toHaveCount(0);
 });
