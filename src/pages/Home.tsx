@@ -6,13 +6,12 @@ import BlogPreview from '../components/BlogPreview';
 import HomeReaderReviews from '../components/HomeReaderReviews';
 import BookLaunchHero from '../components/BookLaunchHero';
 import BookCarousel from '../components/BookCarousel';
-import HomeSelectedBooks from '../components/HomeSelectedBooks';
 import SectionHeading from '../components/SectionHeading';
 import { fetchBooks } from '../lib/queries';
 import { useSupabaseData } from '../lib/useSupabaseData';
 import { buildPersonStructuredData } from '../components/PersonStructuredData';
 import { SITE_URL } from '../lib/url';
-import { getFeaturedBook } from '../lib/releaseStatus';
+import { getFeaturedBook, getLatestPublishedBook } from '../lib/releaseStatus';
 import { getTranslationEdition } from '../data/books';
 import { trackEvent } from '../lib/analytics';
 
@@ -41,8 +40,9 @@ export default function Home() {
   // The introduction, reader reviews and journal render independently of books.
   const { data: books } = useSupabaseData(fetchBooks, []);
 
-  const featuredBook = books ? getFeaturedBook(books) : undefined;
-  const companionBook = books?.find(book => book.slug === 'bhaghwat-geeta-eng' && book.id !== featuredBook?.id);
+  const latestBook = books ? getLatestPublishedBook(books) : undefined;
+  const featuredBook = books ? getFeaturedBook(books) ?? latestBook : undefined;
+  const companionBook = latestBook && latestBook.id !== featuredBook?.id ? latestBook : undefined;
   const featuredTranslationEdition = featuredBook && books ? getTranslationEdition(featuredBook, books) : undefined;
 
   return (
@@ -71,7 +71,7 @@ export default function Home() {
       </section>
 
       {/* Marketing priority remains independent of the latest dated publication. */}
-      {featuredBook && <BookLaunchHero book={featuredBook} companionBook={companionBook} translationEdition={featuredTranslationEdition} />}
+      {featuredBook && <BookLaunchHero book={featuredBook} companionBook={companionBook} translationEdition={featuredTranslationEdition} latestReleaseId={latestBook?.id} />}
 
       {books && <BookCarousel books={books} />}
 
@@ -101,7 +101,6 @@ export default function Home() {
         </div>
       </section>
 
-      {books && <HomeSelectedBooks books={books} />}
       <HomeReaderReviews />
       <BlogPreview />
 

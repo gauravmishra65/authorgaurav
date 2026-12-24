@@ -56,8 +56,10 @@ for (const width of [390, 1440]) {
     }
     test('home and media agree on latest while the campaign stays separate', async ({ page }) => {
       await page.goto('/');
-      const latest = page.getByRole('region', { name: 'Latest Release', exact: true });
+      const latest = page.getByRole('region', { name: 'Featured Book', exact: true }).getByRole('article', { name: 'Bhagavad Gita and Me', exact: true });
       await expect(latest.getByRole('heading')).toHaveText('Bhagavad Gita and Me');
+      await expect(latest.getByText(/^Latest Release ·/)).toBeVisible();
+      await expect(latest.getByText('20 November 2026', { exact: true })).toBeVisible();
       await expect(page.getByText('Featured Book · Fiction', { exact: true })).toBeVisible();
       await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Bhagavad Gita');
       await page.goto('/media/');
