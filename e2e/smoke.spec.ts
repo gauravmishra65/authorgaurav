@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { routes, bookRoutes } from './routes';
 
 // These three checks used to run on a hand-picked handful of routes each
@@ -102,10 +102,10 @@ test('Zero Account English follows the Book table future date without a purchase
   await expect(page.locator('main a').filter({ hasText: /Buy Now|Pre-order/i })).toHaveCount(0);
 });
 
-test('the header uses an evergreen catalogue CTA', async ({ page }) => {
+test('the header provides an evergreen Reader Circle CTA', async ({ page }) => {
   await page.goto('/');
-  const headerCta = page.locator('header').getByRole('link', { name: 'Explore the Books', exact: true }).first();
-  await expect(headerCta).toHaveAttribute('href', '/books/');
+  const headerCta = page.locator('header').getByRole('link', { name: 'Reader Circle', exact: true }).first();
+  await expect(headerCta).toHaveAttribute('href', '/reader-circle/');
 });
 
 test('a Hindi book page renders with lang="hi" on the document', async ({ page }) => {

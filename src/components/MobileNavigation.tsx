@@ -17,7 +17,7 @@ interface MobileNavigationProps {
   /** Links tucked into the desktop "More" dropdown — rendered after primaryLinks under a small heading, since mobile has no dropdown to hide them in. */
   secondaryLinks: NavLink[];
   toggleButtonRef: RefObject<HTMLButtonElement | null>;
-  /** Same evergreen book-catalogue CTA as the desktop navigation. */
+  /** Reader Circle destination shared with the desktop navigation. */
   exploreCtaLabel: string;
   exploreCtaHref: string;
 }
@@ -81,36 +81,38 @@ export default function MobileNavigation({ open, onClose, primaryLinks, secondar
       aria-modal={open ? true : undefined}
       aria-hidden={!open}
       aria-label="Site navigation"
-      className={`mobile-nav-panel lg:hidden ${open ? 'is-open' : ''}`}
+      id="site-mobile-navigation"
+      className="site-mobile-navigation"
+      hidden={!open}
     >
-      <ul className="flex flex-col gap-1 px-6 pb-5 pt-1 bg-charcoal/98 backdrop-blur-md">
+      <ul className="site-mobile-links editorial-container">
         <li className="flex justify-end pb-1">
-          <button onClick={closeAndReturnFocus} className="nav-caps inline-flex items-center gap-1.5 text-ivory/70 hover:text-gold-lt transition-colors py-2.5 px-1 -mr-1" aria-label="Close menu">
+          <button onClick={closeAndReturnFocus} className="site-mobile-close" aria-label="Close menu">
             <X size={18} /> Close
           </button>
         </li>
         {primaryLinks.map((l) => (
           <li key={l.to}>
-            <Link to={l.to} className={`nav-caps block py-3.5 border-b border-gold/15 ${samePath(location.pathname, l.to) ? 'text-gold-lt' : 'text-ivory/75'}`}>
+            <Link to={l.to} onClick={onClose} className="site-mobile-link" aria-current={samePath(location.pathname, l.to) ? 'page' : undefined}>
               {l.label}
             </Link>
           </li>
         ))}
         <li className="pt-3">
-          <p className="label-caps text-2xs text-ivory/40">More</p>
+          <p className="editorial-kicker">More</p>
         </li>
         {secondaryLinks.map((l) => (
           <li key={l.to}>
-            <Link to={l.to} className={`nav-caps block py-3.5 border-b border-gold/15 ${samePath(location.pathname, l.to) ? 'text-gold-lt' : 'text-ivory/75'}`}>
+            <Link to={l.to} onClick={onClose} className="site-mobile-link" aria-current={samePath(location.pathname, l.to) ? 'page' : undefined}>
               {l.label}
             </Link>
           </li>
         ))}
         <li className="pt-3">
-          <Link to={exploreCtaHref} className="btn-caps btn-gold inline-block rounded-xs px-4 py-2.5 text-2xs">{exploreCtaLabel}</Link>
+          <Link to={exploreCtaHref} onClick={onClose} className="editorial-button">{exploreCtaLabel}</Link>
         </li>
         <li className="pt-4">
-          <SocialLinks size={17} iconClassName="text-ivory/60 hover:text-gold-lt transition-colors" />
+          <SocialLinks size={19} iconClassName="text-ink hover:text-gold-text transition-colors" />
         </li>
       </ul>
     </div>

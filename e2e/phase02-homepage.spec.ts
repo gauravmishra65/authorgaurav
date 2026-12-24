@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readFileSync } from 'node:fs';
 const dates: Record<string, string> = {
   'offbeat-love': '2025-11-21', 'anootha-pyar': '2025-12-26', 'journey-of-grace': '2026-03-18',
@@ -15,20 +15,19 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
   test(`homepage hierarchy, unique content and fitting covers at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
-    const shelf = page.getByRole('region', { name: 'Book collage', exact: true });
+    const shelf = page.getByRole('region', { name: 'Book collection', exact: true });
     await expect(shelf.locator('[data-book-slug]')).toHaveCount(books.length);
     await expect(page.locator('#selected-books-heading')).toHaveCount(0);
-    await expect(page.getByRole('region', { name: 'Book collage', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('region', { name: 'Book collection', exact: true })).toHaveCount(1);
     await expect(shelf.getByRole('link', { name: 'View all books', exact: true })).toHaveAttribute('href', '/books/');
-    await expect(page.getByRole('region', { name: 'Readers on the books' }).locator('figure')).toHaveCount(3);
+    await expect(page.getByRole('region', { name: 'After the last page.' }).locator('figure')).toHaveCount(3);
     await expect(page.locator('main h1, main h2')).toHaveText([
-      'Books by Gaurav Mishra', 'Shadow Code', 'Bhagavad Gita and Me', 'On the bookshelf',
-      'Not sure where to begin?', 'Readers on the books', 'From the Journal', 'Join the Reader Circle',
+      'Many worlds.One curiousmind.', 'Bhagavad Gita and Me', 'Find your next world.',
+      'What draws you in?', 'Curiosity doesn’tstay in one lane.', 'After the last page.', 'Between the books.', 'A letter,now and then.',
     ]);
     const latest = page.getByRole('article', { name: 'Bhagavad Gita and Me', exact: true });
-    await expect(latest.getByText(/^Latest Release ·/)).toBeVisible();
-    await expect(latest.getByText('20 November 2026', { exact: true })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Featured Book', exact: true }).getByRole('heading')).toHaveText(['Shadow Code', 'Bhagavad Gita and Me']);
+    await expect(latest.getByText('The latest release', { exact: true })).toBeVisible();
+    await expect(page.locator('.home-hero-secondary')).toContainText('Shadow Code');
     await expect(page.locator('main [inert], main .carousel-track, main .carousel-track-ltr')).toHaveCount(0);
     const slugs = await shelf.locator('[data-book-slug]').evaluateAll(items => items.map(item => item.getAttribute('data-book-slug')));
     expect(new Set(slugs).size).toBe(books.length);
@@ -45,7 +44,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
     for (const path of ['/news/', '/about/', '/write-together-hub/', '/gaurav-jyotish/', '/where-to-buy/']) {
       await expect(page.locator(`footer a[href="${path}"]`).first()).toBeVisible();
     }
-    await expect(page.getByRole('region', { name: 'From the Journal' }).locator('h3')).toHaveCount(3);
+    await expect(page.getByRole('region', { name: 'Between the books.' }).locator('h3')).toHaveCount(3);
   });
 }
 
@@ -84,8 +83,8 @@ test('a newly released book replaces the previous latest release without restori
   const updated = books.map((row: { slug: string; release_date: string | null }) => row.slug === 'offbeat-love' ? { ...row, release_date: '2026-12-20' } : row);
   await page.route('**/rest/v1/authorgaurav_books?*', route => route.fulfill({ json: updated }));
   await page.goto('/');
-  const featured = page.getByRole('region', { name: 'Featured Book', exact: true });
-  await expect(featured.getByRole('article', { name: 'Offbeat Love', exact: true }).getByText(/^Latest Release ·/)).toBeVisible();
-  await expect(featured.getByRole('article', { name: 'Shadow Code', exact: true }).getByText(/^Featured Book ·/)).toBeVisible();
+  const featured = page.locator('.home-hero');
+  await expect(featured.getByRole('article', { name: 'Offbeat Love', exact: true }).getByText('The latest release', { exact: true })).toBeVisible();
+  await expect(featured.locator('.home-hero-secondary')).toContainText('Shadow Code');
   await expect(page.locator('#selected-books-heading')).toHaveCount(0);
 });

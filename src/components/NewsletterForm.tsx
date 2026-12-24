@@ -8,7 +8,7 @@ import { getReaderMagnet } from '../data/readerMagnets';
 interface NewsletterFormProps {
   /** Unique id so multiple forms on one page (footer + banner) don't collide. */
   id: string;
-  layout?: 'banner' | 'compact';
+  layout?: 'banner' | 'compact' | 'editorial';
   buttonLabel?: string;
   className?: string;
   /** Where this form appears, stored alongside the subscriber for reference. */
@@ -133,8 +133,8 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
   }
 
   const genreSelect = showGenrePreference && (
-    <div>
-      <label htmlFor={`${id}-genre`} className="sr-only">What do you love reading?</label>
+    <div className={layout === 'editorial' ? 'home-newsletter-field' : undefined}>
+      <label htmlFor={`${id}-genre`} className={layout === 'editorial' ? undefined : 'sr-only'}>What do you love reading?</label>
       <select
         id={`${id}-genre`}
         value={genrePreference}
@@ -182,6 +182,17 @@ export default function NewsletterForm({ id, layout = 'banner', buttonLabel = 'S
       </span>
     </label>
   );
+
+  if (layout === 'editorial') {
+    return <form onSubmit={handleSubmit} noValidate className={`home-newsletter-form ${className}`}>
+      <div className="home-newsletter-options"><div className="home-newsletter-field"><label htmlFor={`${id}-name`}>Name <span>(optional)</span></label><input id={`${id}-name`} type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" /></div>{genreSelect}</div>
+      <div className="home-newsletter-field"><label htmlFor={id}>Email address</label><div className="home-newsletter-email"><input id={id} type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" aria-invalid={!!emailError} aria-describedby={emailError ? `${id}-email-error` : undefined} /><button type="submit" className="editorial-button" disabled={status === 'loading' || !consent}>{status === 'loading' ? 'Sending…' : buttonLabel}</button></div></div>
+      {honeypotField}
+      {emailError && <p id={`${id}-email-error`} role="alert">{emailError}</p>}
+      <div className="home-newsletter-consent">{consentCheckbox}</div>
+      {status === 'error' && <p role="alert">{errorMessage}</p>}
+    </form>;
+  }
 
   if (layout === 'compact') {
     return (

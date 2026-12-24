@@ -1,6 +1,22 @@
 import type { Book } from '../data/books';
 import type { FeaturedTestimonial } from './queries';
 import { getBookStatus, getCurrentMarketingBook, getLatestPublishedBook, sortBooksByReleaseDate } from './releaseStatus';
+import { excerpt } from './excerpt';
+
+// Only display these selected sentences while the original review still contains them.
+const selectedReviewExcerpts = [
+  { name: 'Sunil Pradhan', book: 'Offbeat Love', text: "Lakshmi's conversation with Aunt Mira was one of the highlights of the book!!" },
+  { name: 'Vikas', book: 'Offbeat Love', text: 'It’s amazing touching story. All the best for upcoming projects.' },
+  { name: 'Anjali', book: 'A Journey of Grace', text: 'I could visualise the journey and the experience through your eyes.' },
+];
+
+export function getHomepageReviewExcerpt(review: FeaturedTestimonial): string | undefined {
+  const quote = review.quote.replace(/\s+/g, ' ').trim();
+  const selected = selectedReviewExcerpts.find(item => item.name === review.name.trim() && item.book === review.book && quote.includes(item.text));
+  if (selected) return selected.text;
+  if (/\*{3,}|\[spoiler\]|spoiler (alert|ahead)/i.test(quote)) return undefined;
+  return quote ? excerpt(quote, 160) : undefined;
+}
 
 // Established About-page curation; dates and availability remain in the Book table.
 const readingSpread = ['offbeat-love', 'journey-of-grace', 'vishnu-sahasranama'];
@@ -22,7 +38,7 @@ export function getHomepageReviews(reviews: FeaturedTestimonial[]): FeaturedTest
   const seen = new Set<string>();
   return reviews.filter(review => {
     const quote = review.quote.trim().replace(/\s+/g, ' ');
-    if (!quote || !review.name.trim() || !review.source?.trim() || seen.has(quote)) return false;
+    if (!quote || !review.name.trim() || !review.source?.trim() || !getHomepageReviewExcerpt(review) || seen.has(quote)) return false;
     seen.add(quote);
     return true;
   }).slice(0, 3);

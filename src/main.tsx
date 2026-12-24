@@ -4,7 +4,10 @@ import App from './App.tsx';
 import { whenAppReady } from './lib/appReady';
 import { currentCampaign } from './lib/campaign';
 import './fonts.css';
+import './editorial-fonts.css';
 import './index.css';
+import './editorial.css';
+import './home-sections.css';
 
 currentCampaign();
 const root = document.getElementById('root')!;

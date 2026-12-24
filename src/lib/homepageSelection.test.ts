@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../data/books';
 import type { FeaturedTestimonial } from './queries';
-import { getHomepageBooks, getHomepageReviews } from './homepageSelection';
+import { getHomepageBooks, getHomepageReviews, getHomepageReviewExcerpt } from './homepageSelection';
 
 const now = new Date('2026-12-21T12:00:00Z');
 const book = (slug: string, date?: string, featured = false): Book => ({
@@ -32,5 +32,19 @@ describe('Homepage reader proof', () => {
   it('does not invent reviews for an empty or incomplete feed', () => {
     expect(getHomepageReviews([])).toEqual([]);
     expect(getHomepageReviews([{ ...review('Quote'), name: ' ' }, review(' ')] )).toEqual([]);
+  });
+  it('selects an authentic sentence without a spoiler and preserves its wording', () => {
+    const sentence = "Lakshmi's conversation with Aunt Mira was one of the highlights of the book!!";
+    const item = { ...review(`Finished. The fact that ***** was a villain was a surprise.\n${sentence}`), name: 'Sunil Pradhan ', book: 'Offbeat Love' };
+    expect(getHomepageReviewExcerpt(item)).toBe(sentence);
+    expect(getHomepageReviews([item])).toEqual([item]);
+  });
+  it('never reuses a curated sentence after the source review has changed', () => {
+    const item = { ...review('A revised review.'), name: 'Sunil Pradhan', book: 'Offbeat Love' };
+    expect(getHomepageReviewExcerpt(item)).toBe('A revised review.');
+    expect(getHomepageReviewExcerpt({ ...item, quote: 'The ***** was a surprise.' })).toBeUndefined();
+  });
+  it('omits masked spoiler text when no safe curated excerpt is available', () => {
+    expect(getHomepageReviews([review('Masked ***** reveal'), review('[spoiler] Reveal'), review('Spoiler alert: Reveal'), review('A thoughtful read.')]).map(item => item.quote)).toEqual(['A thoughtful read.']);
   });
 });

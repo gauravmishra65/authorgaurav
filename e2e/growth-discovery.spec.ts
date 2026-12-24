@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readFileSync } from 'node:fs';
 const rows = JSON.parse(readFileSync('backups/phase-01-books-before.json', 'utf8'));
 test.beforeEach(async ({ page }) => {
@@ -9,10 +9,10 @@ for (const width of [375, 768, 1440]) {
   test('featured book and catalogue are easy to reach at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
     await page.goto('/');
-    const featured = page.getByRole('region', { name: 'Featured Book', exact: true });
-    await expect(featured.locator('img').first()).toBeInViewport();
-    await expect(featured.getByRole('link', { name: 'Explore the Book', exact: true }).first()).toBeInViewport();
-    await expect(page.locator('header').getByText('Gaurav Mishra', { exact: true })).toBeVisible();
+    const featured = page.locator('.home-hero');
+    await expect(featured.getByRole('link', { name: 'Explore the books', exact: true })).toBeInViewport();
+    await expect(featured.getByRole('article', { name: 'Bhagavad Gita and Me', exact: true })).toBeVisible();
+    await expect(page.locator('header').getByRole('link', { name: 'Gaurav Mishra, home', exact: true })).toBeVisible();
     await page.goto('/books/');
     await expect(page.locator('main img').first()).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

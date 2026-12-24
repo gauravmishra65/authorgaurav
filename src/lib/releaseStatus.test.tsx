@@ -80,9 +80,14 @@ describe('Purchase and pre-order claims require evidence', () => {
     expect(getBookAvailabilityLabel(book(), now)).toBe('Published');
     expect(getBookAvailabilityLabel(book({ kindleUrl: '#' }), now)).toBe('Published');
   });
-  it('uses campaign data without calling an older featured book new or latest', () => {
-    const announcement = getBookAnnouncement([book({ featured: true, releaseDate: '2020-01-01', kindleUrl: 'https://www.amazon.in/dp/BOOK' })]);
-    expect(announcement?.message).toBe('One is available in English.');
+  it('announces the latest published title instead of an older featured campaign', () => {
+    const announcement = getBookAnnouncement([
+      book({ featured: true, releaseDate: '2020-01-01' }),
+      book({ id: 'two', slug: 'two', title: 'Two', releaseDate: '2026-01-01' }),
+    ]);
+    expect(announcement?.message).toBe('Latest release');
+    expect(announcement?.ctaLabel).toBe('Two');
+    expect(announcement?.ctaHref).toBe('/books/two/');
   });
 });
 describe('Rendered release consistency', () => {

@@ -76,6 +76,8 @@ const baseUrl = server.resolvedUrls.local[0].replace(/\/$/, '');
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
+// Build-time visits must not be recorded as reader traffic.
+await page.route('**/rest/v1/authorgaurav_analytics_events*', route => route.fulfill({ status: 201, body: '' }));
 // Tells src/main.tsx to render straight into #root. Without this, routes
 // served through the SPA fallback would load the already-rendered homepage
 // (written to dist/index.html first) and the app would treat it as a snapshot

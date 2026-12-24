@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readFileSync } from 'node:fs';
 const dates: Record<string, string> = { 'offbeat-love':'2025-11-21', 'anootha-pyar':'2025-12-26', 'journey-of-grace':'2026-03-18', 'nirdosh-gangster':'2025-11-02', 'operation-reyes':'2027-03-22', 'the-letter-they-buried':'2027-04-24' };
 const books = JSON.parse(readFileSync('backups/phase-01-books-before.json','utf8')).map((row: {slug:string;release_date:string|null})=>({...row,release_date:dates[row.slug]??row.release_date}));
@@ -59,8 +59,12 @@ test('filters combine, survive refresh, support Back and handle same-page nav',a
   await page.goBack();
   await expect(interests.getByRole('button',{name:'Love & Relationships',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'Clear filters',exact:true}).click();
+  await expect(page).toHaveURL(/\/books\/$/);
+  await expect(interests.getByRole('button',{name:'All',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('main [role="status"]')).toHaveText('15 books');
+  await page.evaluate(() => document.fonts.ready);
   await page.locator('header').getByRole('button',{name:'Books',exact:true}).click();
-  await page.getByRole('menuitem',{name:'Upcoming Books',exact:true}).click();
+  await page.getByRole('link',{name:'Upcoming books',exact:true}).click();
   await expect(interests.getByRole('button',{name:'Upcoming',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('main [role="status"]')).toHaveText('2 books · Upcoming');
   await page.goto('/books/?category=Career%20Development');

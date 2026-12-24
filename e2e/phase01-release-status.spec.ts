@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -56,11 +56,10 @@ for (const width of [390, 1440]) {
     }
     test('home and media agree on latest while the campaign stays separate', async ({ page }) => {
       await page.goto('/');
-      const latest = page.getByRole('region', { name: 'Featured Book', exact: true }).getByRole('article', { name: 'Bhagavad Gita and Me', exact: true });
+      const latest = page.locator('.home-hero').getByRole('article', { name: 'Bhagavad Gita and Me', exact: true });
       await expect(latest.getByRole('heading')).toHaveText('Bhagavad Gita and Me');
-      await expect(latest.getByText(/^Latest Release ·/)).toBeVisible();
-      await expect(latest.getByText('20 November 2026', { exact: true })).toBeVisible();
-      await expect(page.getByText('Featured Book · Fiction', { exact: true })).toBeVisible();
+      await expect(latest.getByText('The latest release', { exact: true })).toBeVisible();
+      await expect(page.locator('.home-hero-secondary')).toContainText('Shadow Code');
       await expect(page.getByRole('region', { name: 'Site announcement' })).toContainText('Bhagavad Gita');
       await page.goto('/media/');
       await expect(page.getByText('Latest Release', { exact: true })).toBeVisible();
@@ -71,10 +70,10 @@ for (const width of [390, 1440]) {
       test(`${path} loads with an evergreen header and no placeholder links`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator('h1')).toHaveCount(1);
-        if (width === 1440) await expect(page.locator('header').getByRole('link', { name: 'Explore the Books', exact: true }).first()).toHaveAttribute('href', '/books/');
+        if (width === 1440) await expect(page.locator('header').getByRole('link', { name: 'Reader Circle', exact: true }).first()).toHaveAttribute('href', '/reader-circle/');
         else {
           await page.getByRole('button', { name: /open menu/i }).click();
-          await expect(page.getByRole('dialog').getByRole('link', { name: 'Explore the Books', exact: true })).toHaveAttribute('href', '/books/');
+          await expect(page.getByRole('dialog').getByRole('link', { name: 'Join the Reader Circle', exact: true })).toHaveAttribute('href', '/reader-circle/');
         }
         await expect(page.locator('a[href="#"],a[href=""]')).toHaveCount(0);
       });

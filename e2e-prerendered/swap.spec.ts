@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../e2e/fixtures';
 
 // Real visitors load a fully pre-rendered page; src/main.tsx keeps it on screen
 // while the live app renders invisibly, then swaps the two in one step. These
@@ -61,7 +61,7 @@ test('current page is highlighted in the nav on the canonical slashed URL', asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/start-here/');
   await waitForSwap(page);
-  await expect(page.locator('header a[aria-current="page"]')).toHaveText(/start here/i);
+  await expect(page.locator('header').getByRole('link', { name: 'Start here', exact: true })).toHaveAttribute('aria-current', 'page');
 });
 
 test('purchase edition is applied after the production page becomes interactive', async ({ page }) => {

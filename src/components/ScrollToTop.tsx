@@ -7,7 +7,7 @@ export default function ScrollToTop() {
   useEffect(() => {
     if (hash) {
       const el = document.querySelector(hash);
-      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (el) { el.scrollIntoView({ behavior: 'instant', block: 'start' }); return; }
     }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname, hash]);

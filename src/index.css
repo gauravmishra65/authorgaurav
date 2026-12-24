@@ -125,7 +125,8 @@
 }
 
 * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-html { scroll-behavior: smooth; }
+/* Native hash links and route updates must not start competing animations. */
+html { scroll-behavior: auto; }
 
 /* Warm paper-grain texture — fine dot pattern at very low opacity, kept
    subtle so it reads as quality paper stock, not a busy pattern. */

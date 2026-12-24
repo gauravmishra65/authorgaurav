@@ -55,6 +55,8 @@ function sanitize(properties?: AnalyticsProperties): AnalyticsProperties | undef
  * forwards to it — so wiring in Plausible/GA4 later needs zero call-site
  * changes. Never throws; a failure here must never break the UI. */
 export function trackEvent(name: AnalyticsEvent, properties?: AnalyticsProperties): void {
+  // Local design previews must not become production reader traffic.
+  if (import.meta.env.VITE_DISABLE_ANALYTICS === 'true') return;
   const clean = sanitize({ ...currentCampaign(), ...properties });
 
   supabase

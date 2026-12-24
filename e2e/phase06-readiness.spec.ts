@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.beforeEach(async ({page})=>{
   await page.route('**/rest/v1/authorgaurav_analytics_events',route=>route.fulfill({status:201,body:''}));
@@ -22,7 +22,7 @@ test('campaign and book attribution survive discovery and a retailer click',asyn
   });
   await context.route(/https:\/\/[^/]*amazon\.[^/]+\//,route=>route.fulfill({body:'Retailer navigation intercepted for testing.'}));
   await page.goto('/?utm_source=google&utm_medium=cpc&utm_campaign=shadow-code-en&utm_content=start-here');
-  await page.getByRole('link',{name:'Start Here',exact:true}).first().click();
+  await page.locator('header').getByRole('link',{name:'Start here',exact:true}).click();
   await page.getByRole('article',{name:'Suspense & Mystery'}).getByRole('link',{name:'Explore the Thriller',exact:true}).click();
   await expect(page.locator('main h1')).toHaveText('Shadow Code');
   await page.getByRole('list',{name:'Purchase options'}).getByRole('link',{name:/Amazon/}).first().click();

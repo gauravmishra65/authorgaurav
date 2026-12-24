@@ -12,8 +12,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://authorgaurav.com/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Fonts are self-hosted (src/fonts.css, public/fonts). Only the two faces every page
-         paints above the fold are preloaded; the Devanagari faces download on demand. -->
+    <!-- Self-hosted faces used by the shared header and existing interior pages.
+         Devanagari and italic faces download on demand. -->
+    <link rel="preload" href="/fonts/cormorant-garamond-normal-0.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/fraunces-normal-300-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Every page fetches its content (books/blog/testimonials/etc.) from

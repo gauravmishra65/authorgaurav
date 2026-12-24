@@ -14,7 +14,7 @@ interface BookCoverProps {
   imageHeight?: number;
   href?: string;
   external?: boolean;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'feature' | 'collage';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'feature' | 'collage' | 'shelf';
   /** Set for the one above-the-fold cover (e.g. the hero) so it isn't lazy-loaded. */
   priority?: boolean;
   /** Fires when the cover is clicked as a navigation link (not shown for a non-href cover). Used for click analytics — never changes navigation itself. */
@@ -36,6 +36,7 @@ const coverSizesAttr = {
   lg: '240px',
   feature: '(min-width: 768px) 140px, 100px',
   collage: '(min-width: 768px) 104px, 80px',
+  shelf: '(min-width: 768px) 202px, 172px',
 };
 
 function coverSrcSet(src: string): string | undefined {
@@ -50,6 +51,7 @@ const pixelSizes = {
   lg: { w: 240, h: 360 },
   feature: { w: 140, h: 210 },
   collage: { w: 104, h: 156 },
+  shelf: { w: 202, h: 284 },
 };
 
 export default function BookCover({
@@ -70,6 +72,7 @@ export default function BookCover({
     lg: 'w-[240px] h-[360px]',
     feature: 'w-[100px] h-[150px] md:w-[140px] md:h-[210px]',
     collage: 'w-[80px] h-[120px] md:w-[104px] md:h-[156px]',
+    shelf: 'home-shelf-cover',
   };
 
   const inner = (
